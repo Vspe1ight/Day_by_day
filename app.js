@@ -285,6 +285,7 @@
   data.usage={total:0,since:Date.now(),days:{},...(data.usage||{})};data.usage.days||={};
   data.apiLog=Array.isArray(data.apiLog)?data.apiLog:[];
   data.sound={on:true,vol:.6,kind:'bell',...(data.sound||{})};
+  if(data.chatStyle!=='wechat')data.chatStyle='imessage';
   data.tornDay=data.tornDay||'';
   data.memories=Array.isArray(data.memories)?data.memories:[];if(data.memoryOn===undefined)data.memoryOn=true;
   data.worldbooks=Array.isArray(data.worldbooks)?data.worldbooks:[];data.presets=Array.isArray(data.presets)?data.presets:[];if(typeof data.activePreset!=='string')data.activePreset='';if(typeof data.autoReply!=='boolean')data.autoReply=false;data.books=Array.isArray(data.books)?data.books:[];data.reader={fs:16,...(data.reader||{})};
@@ -729,7 +730,8 @@
   }
 
   // ===== chat rendering =====
-  function renderChat(){
+  function applyChatStyle(){const pg=$('#page-chat');if(pg)pg.dataset.chatStyle=data.chatStyle==='wechat'?'wechat':'imessage';$$('#chatStyleSeg .seg').forEach(b=>b.classList.toggle('on',b.dataset.chatStyle===(data.chatStyle||'imessage')));}
+  function renderChat(){applyChatStyle();
     const ap=activePersona();if(!ap)return;ap.chat||=[];data.chat=ap.chat;
     $('#personaName').textContent=pname(ap);personaAvatar($('.chat-head .avatar'),ap);$('#typingIndicator').textContent=pname(ap)+'正在整理思绪……';
     applyPersonaTheme(ap);toggleMore(false);
@@ -803,7 +805,7 @@
   new MutationObserver(()=>refreshReply()).observe($('#chatMessages'),{childList:true});
   $('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}});
   $('#chatInput').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,100)+'px';});
-  $('#chatMessages').addEventListener('click',e=>{if(e.target.id==='chatMessages')toggleMore(false);});
+  $('#chatMessages').addEventListener('click',e=>{if(!e.target.closest('.bubble,.msg-actions'))$$('.message.show-actions').forEach(x=>x.classList.remove('show-actions'));if(e.target.id==='chatMessages')toggleMore(false);});
 
   // ===== chat "more" menu =====
   function toggleMore(force){const s=$('#moreSheet');const open=force!==undefined?force:!s.classList.contains('open');s.classList.toggle('open',open);s.setAttribute('aria-hidden',String(!open));$('#chatMore').classList.toggle('open',open);if(open){const m=$('#chatMessages');if(m)setTimeout(()=>{m.scrollTop=m.scrollHeight;},30);}}
@@ -900,8 +902,9 @@
   // per-character chat theme screen
   function ptCfg(p){if(!p.chatCss||typeof p.chatCss!=='object')p.chatCss={on:false,css:'',name:'',pid:''};return p.chatCss;}
   function ptProfilesRender(){const sel=$('#ptProfiles'),c=ptCfg(activePersona());sel.innerHTML='<option value="">选择已保存方案</option>';data.customCss.profiles.filter(x=>x.area==='chat').forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;sel.append(o);});sel.value=c.pid||'';}
-  function fillChatTheme(){const p=activePersona(),c=ptCfg(p);$('#ptOn').checked=!!c.on;$('#ptCss').value=c.css||data.customCss.chat||DEFAULT_CSS.chat;$('#ptName').value=c.name||'';ptProfilesRender();fitCss($('#ptCss'));}
+  function fillChatTheme(){applyChatStyle();const p=activePersona(),c=ptCfg(p);$('#ptOn').checked=!!c.on;$('#ptCss').value=c.css||data.customCss.chat||DEFAULT_CSS.chat;$('#ptName').value=c.name||'';ptProfilesRender();fitCss($('#ptCss'));}
   function ptApply(msg){const p=activePersona(),c=ptCfg(p);c.css=$('#ptCss').value;c.name=$('#ptName').value.trim();c.on=true;$('#ptOn').checked=true;applyPersonaTheme(p);save();if(msg)toast(msg);}
+  $$('#chatStyleSeg .seg').forEach(b=>b.addEventListener('click',()=>{data.chatStyle=b.dataset.chatStyle;applyChatStyle();save();toast(data.chatStyle==='wechat'?'已切换为微信风格':'已切换为 iMessage 风格');}));
   $('#ptOn').addEventListener('change',()=>{const p=activePersona(),c=ptCfg(p);c.on=$('#ptOn').checked;if(c.on&&!c.css)c.css=$('#ptCss').value;applyPersonaTheme(p);save();});
   $('#ptCss').addEventListener('input',()=>{ptCfg(activePersona()).css=$('#ptCss').value;});
   $('#ptApply').addEventListener('click',()=>ptApply('已应用并保存，只影响这个角色'));
@@ -1289,7 +1292,7 @@
       const ic=document.createElement('span');ic.className='drawer-ico';ic.dataset.icon='book';
       const meta=document.createElement('button');meta.type='button';meta.className='hero-meta';meta.style.cssText='border:0;background:none;padding:0;text-align:left;color:inherit';
       const n=document.createElement('b');n.textContent=b.title;const sm=document.createElement('small');sm.textContent='已读 '+Math.min(100,Math.round(b.pos/Math.max(1,b.text.length)*100))+'% · '+Math.round(b.text.length/1000)+' 千字';meta.append(n,sm);meta.addEventListener('click',()=>openBook(b.id));
-      const del=document.createElement('button');del.type='button';del.className='item-del';del.textContent='删除';del.addEventListener('click',()=>{if(!confirm('删除《'+b.title+'》？'))return;data.books=data.books.filter(x=>x.id!==b.id);save();renderBooks();});
+      const del=document.createElement('button');del.type='button';del.className='mini-btn danger';del.textContent='删除';del.addEventListener('click',()=>{if(!confirm('删除《'+b.title+'》？'))return;data.books=data.books.filter(x=>x.id!==b.id);save();renderBooks();});
       row.append(ic,meta,del);host.append(row);
     });hydrateIcons(host);
   }
@@ -2478,7 +2481,7 @@
       const row=mk('div','mask-item'+(pr.id===data.activePreset?' on':''));const ic=mk('span','drawer-ico');ic.dataset.icon='preset';
       const meta=mk('button','hero-meta');meta.type='button';meta.style.cssText='border:0;background:none;padding:0;text-align:left;color:inherit';
       const on=ordOf(pr).filter(r=>r.enabled!==false).length;meta.append(mk('b','',pr.name||'未命名预设'),mk('small','',pr.prompts.length+' 个提示词 · 启用 '+on+' 个'));meta.addEventListener('click',()=>{curPr=pr;openScreen('presetEdit');});
-      const use=mk('button','item-del',pr.id===data.activePreset?'使用中':'使用');use.type='button';use.addEventListener('click',()=>{data.activePreset=pr.id;save();renderPrList();toast('已使用「'+(pr.name||'未命名')+'」');});
+      const use=mk('button','use-pill'+(pr.id===data.activePreset?' on':''),pr.id===data.activePreset?'使用中':'使用');use.type='button';use.addEventListener('click',()=>{data.activePreset=pr.id;save();renderPrList();toast('已使用「'+(pr.name||'未命名')+'」');});
       row.append(ic,meta,use);host.append(row);
     });hydrateIcons(host);
   }
@@ -2704,7 +2707,7 @@
 
 
   // ----- screen fit (top / bottom bars) -----
-  const DBD_VERSION='2026-12-22 · build 23';window.DBD_VERSION=DBD_VERSION;
+  const DBD_VERSION='2026-12-22 · build 24';window.DBD_VERSION=DBD_VERSION;
   const FIT_PRESETS=[['自动（推荐）',null],['iPhone 灵动岛',{top:59,bottom:16,bar:58}],['iPhone 刘海',{top:47,bottom:16,bar:58}],['安卓挖孔屏',{top:30,bottom:10,bar:58}],['无刘海 / 平板 / 电脑',{top:0,bottom:6,bar:58}]];
   function fitCfg(){if(!data.screen||typeof data.screen!=='object')data.screen={mode:'auto',top:0,bottom:8,bar:58};return data.screen;}
   function applyScreen(){

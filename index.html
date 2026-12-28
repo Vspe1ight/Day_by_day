@@ -12,11 +12,11 @@
 <link rel="icon" type="image/png" href="icon-192.png" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>候鸟来信 · 飞笺</title>
-<link rel=stylesheet href="app.css?v=23">
+<link rel=stylesheet href="app.css?v=24">
 
 
-<link rel=stylesheet href="splash.css?v=23">
-<link rel=stylesheet href="screen.css?v=23">
+<link rel=stylesheet href="splash.css?v=24">
+<link rel=stylesheet href="screen.css?v=24">
 </head>
 <body>
 <div id="splash" hidden><div class="sp-root">
@@ -103,7 +103,7 @@
   </main>
 
   </div><button id="splashSkip" type="button" aria-label="跳过开屏动画">跳过 ›</button></div>
-<script src="splash.js?v=23"></script>
+<script src="splash.js?v=24"></script>
 
 <div class="app">
   <header class="topbar">
@@ -382,7 +382,10 @@
 <section class="settings-screen" id="scr-chatTheme" aria-hidden="true">
   <header class="topbar"><div class="topbar-left"><button class="icon-btn set-back" aria-label="返回">‹</button></div><div class="brand-wordmark">单独聊天美化</div></header>
   <div class="set-scroll">
-    <label class="toggle-line" style="margin-top:0"><span>这个角色使用单独的聊天 CSS</span><input type="checkbox" id="ptOn" /></label>
+    <div class="set-label" style="margin-top:0">CHAT STYLE · 消息风格</div>
+    <div class="seg-row" id="chatStyleSeg"><button type="button" class="seg" data-chat-style="imessage">iMessage</button><button type="button" class="seg" data-chat-style="wechat">微信</button></div>
+    <div class="note-box">消息风格对所有角色生效：iMessage 是蓝气泡右对齐、灰气泡左对齐；微信是绿气泡带头像昵称。点按气泡才会出现复制 / 删除。</div>
+    <label class="toggle-line"><span>这个角色使用单独的聊天 CSS</span><input type="checkbox" id="ptOn" /></label>
     <div class="note-box">开启后，下面这份 CSS 会盖在「换羽 · 聊天页面」的全局代码上面，只对这个角色的聊天页生效；关闭就跟随全局。代码默认是全局那份的副本，改哪里都行。页面固定只能上下滑，不能左右滑，建议保留代码最后的「DBD-NOSIDE」。</div>
     <div class="field"><label>当前方案名称</label><input id="ptName" placeholder="例如：夜间蓝调" /></div>
     <div class="mask-row"><button type="button" class="mini-btn" id="ptSave">保存为我的方案</button><button type="button" class="mini-btn" id="ptExport">导出 .dbd</button><button type="button" class="mini-btn" id="ptImport">导入 .dbd / .css</button></div>
@@ -1045,8 +1048,8 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="prompts.js?v=23"></script>
-<script src="app.js?v=23"></script>
+<script src="prompts.js?v=24"></script>
+<script src="app.js?v=24"></script>
 <script>
 (function(){
   var btn = document.getElementById('checkUpdateBtn');
