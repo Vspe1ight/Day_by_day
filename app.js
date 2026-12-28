@@ -2707,7 +2707,7 @@
 
 
   // ----- screen fit (top / bottom bars) -----
-  const DBD_VERSION='2026-12-22 · build 26';window.DBD_VERSION=DBD_VERSION;
+  const DBD_VERSION='2026-12-22 · build 27';window.DBD_VERSION=DBD_VERSION;
   const FIT_PRESETS=[['自动（推荐）',null],['iPhone 灵动岛',{top:59,bottom:16,bar:58}],['iPhone 刘海',{top:47,bottom:16,bar:58}],['安卓挖孔屏',{top:30,bottom:10,bar:58}],['无刘海 / 平板 / 电脑',{top:0,bottom:6,bar:58}]];
   function fitCfg(){if(!data.screen||typeof data.screen!=='object')data.screen={mode:'auto',top:0,bottom:8,bar:58};return data.screen;}
   function applyScreen(){
@@ -2853,10 +2853,10 @@
         if(meta&&lm){const sm=meta.querySelector('span');if(sm)sm.textContent=(lm.role==='user'?'你：':'')+String(lm.content).replace(/\s+/g,' ').slice(0,26);}
         const unread=(p.chat||[]).filter(m=>m.role==='assistant'&&m.time>(V.readAt[p.id]||0)).length;
         if(unread&&p.id!==data.activePersona){const bd=vEl('span','v26-badge',unread>99?'99+':String(unread));$('.character-avatar',row)?.append(bd);}
-        if(lm)row.append(vEl('span','v26-row-time',vTime(lm.time)));
         const pin=vEl('button','v26-pin'+(V.pinned.includes(p.id)?' on':''),V.pinned.includes(p.id)?'已置顶':'置顶');pin.type='button';
         pin.addEventListener('click',e=>{e.stopPropagation();V.pinned=V.pinned.includes(p.id)?V.pinned.filter(x=>x!==p.id):[p.id,...V.pinned];save();renderCharacterList();});
         row.append(pin);
+        if(lm)row.append(vEl('span','v26-row-time',vTime(lm.time)));
         row.style.display=(!V.charQ||pname(p).includes(V.charQ)||(p.description||'').includes(V.charQ))?'':'none';
       });
       const key=x=>V.charSort==='name'?pname(x.p):'';
@@ -3206,6 +3206,265 @@
         acts.append(del);r.append(acts);body.append(r);});};
     const oRender=renderCommunity;renderCommunity=function(){oRender();draw();};
     draw();
+  })();
+
+  // =====================================================================
+  // v27 驿站社区：个人主页 / 发帖 / 信息流 / 盖章导入（纯前端本机社区）
+  // =====================================================================
+  (function(){
+    const home=$('#communityHome');if(!home)return;
+    data.v27={posts:[],liked:[],faved:[],myApps:[],seeded:false,...(data.v27||{})};
+    const C=data.v27;
+    ['posts','liked','faved','myApps'].forEach(k=>{if(!Array.isArray(C[k]))C[k]=[];});
+    const CATS=['线上美化','线下美化','桌面美化','表情包','世界书','人设卡','预设','自定义APP'];
+    const CSS_AREA={'线上美化':'chat','线下美化':'list','桌面美化':'desktop'};
+    const AREA_NAME={chat:'聊天页面',list:'聊天列表',desktop:'桌面'};
+    const DEST={preset:'预设词库',worldbook:'世界书',persona:'来信名册',css:'换羽 · 美化方案',emoji:'表情包',custom:'驿站 · 我的自定义APP'};
+    const clone=o=>JSON.parse(JSON.stringify(o));
+    const me=()=>({nick:data.community.nickname||data.community.username||'旅人',user:data.community.username||'me',avatar:(curUser()||{}).avatar||''});
+    // 迁移 v26 留言墙
+    if(V.posts&&V.posts.length&&!C.migrated){V.posts.forEach(p=>C.posts.push({id:p.id,cat:'预设',title:String(p.text||'').slice(0,40),body:p.text||'',original:false,origText:'',images:[],files:[],attach:null,author:{nick:p.nick||'旅人',user:'me',avatar:''},time:p.time||Date.now(),likes:p.likes||0,comments:[],mine:true}));C.migrated=true;}
+    if(!C.seeded){C.seeded=true;
+      const demo=(cat,title,body,attach,likes)=>({id:'demo'+rid(),cat,title,body,original:true,origText:'本帖内容为作者原创，欢迎导入使用，转载请注明出处。',images:[],files:[],attach,author:{nick:'示例旅人',user:'demo',avatar:''},time:Date.now()-864e5,likes,comments:[{nick:'示例旅人',text:'这是示例帖子，点「导入」可以试试盖章动效。',time:Date.now()-864e5}],mine:false,demo:true});
+      C.posts.push(
+        demo('预设','湖边慢聊预设','让角色说话慢一点、留白多一点的日常预设，适合陪伴向聊天。',{kind:'preset',label:'湖边慢聊预设',payload:{name:'湖边慢聊预设',prompts:[{identifier:'main',name:'主提示词',role:'system',content:'你说话温和、简短，像坐在湖边慢慢聊天。不抢话，不说教，偶尔提一句眼前的风景。',system_prompt:false,marker:false}],prompt_order:[{character_id:100001,order:[{identifier:'main',enabled:true}]}]}},12),
+        demo('世界书','候鸟湖小志','一本小小的世界书：候鸟湖、旧灯塔和四季的约定。',{kind:'worldbook',label:'候鸟湖小志',payload:{name:'候鸟湖小志',on:true,entries:[{comment:'候鸟湖',keys:['候鸟湖','湖边'],content:'候鸟湖在小镇北边，秋天有大群候鸟落下来，湖面会结一层薄冰。',constant:false,position:'after',on:true},{comment:'旧灯塔',keys:['灯塔'],content:'湖东岸有一座旧灯塔，夜里亮一盏暖黄的灯，是旅人们认路的记号。',constant:false,position:'after',on:true}]}},8),
+        demo('人设卡','守塔人阿澈','住在旧灯塔里的守塔人，话不多，但记得每一只候鸟的名字。',{kind:'persona',label:'守塔人阿澈',payload:{name:'阿澈',description:'旧灯塔的守塔人',prompt:'你叫阿澈，是候鸟湖旧灯塔的守塔人。你话不多，温和可靠，喜欢在夜里给旅人留一盏灯。',opening:'灯亮着呢。进来坐坐，茶刚煮好。',avatar:''}},15),
+        demo('线上美化','圆润气泡 · 聊天美化','把聊天泡泡改得更圆润柔和的一份 CSS，导入后在换羽里应用。',{kind:'css',label:'圆润气泡',payload:{area:'chat',name:'圆润气泡',css:'/* 圆润气泡（社区示例） */\n.bubble{border-radius:20px!important;line-height:1.65!important}\n'}},6)
+      );
+    }
+    // 隐藏旧驿站页内容，换上新社区
+    [...home.children].forEach(el=>{el.hidden=true;});
+    const app=vEl('div','cm27');home.append(app);
+    let view='feed',filter='全部',detailId=null,profileTab='posts';
+    const draft={cat:'',title:'',body:'',original:false,origText:'本帖内容为作者原创，欢迎导入使用，转载请注明出处。',images:[],files:[],attach:null,appName:'',appDesc:'',appCode:''};
+    const fmtT=t=>{const d=new Date(t),now=new Date();if(dateKey(d)===dateKey(now))return '今天 '+d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});return (d.getMonth()+1)+'月'+d.getDate()+'日 '+d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});};
+    const avEl=(a,cls)=>{const s=vEl('span','cm27-av '+(cls||''));if(a&&a.avatar){const im=document.createElement('img');im.src=a.avatar;im.alt='';s.append(im);}else s.textContent=((a&&a.nick)||'旅').slice(0,1);return s;};
+    const chip=(label,on,fn)=>{const b=vEl('button','bind-chip'+(on?' on':''),label);b.type='button';b.addEventListener('click',fn);return b;};
+
+    function localChoices(cat){
+      const out=[];
+      if(CSS_AREA[cat]){const area=CSS_AREA[cat];
+        (data.customCss.profiles||[]).filter(p=>p.area===area).forEach(p=>out.push({label:p.name,kind:'css',payload:{area,name:p.name,css:p.css}}));
+        if(data.customCss[area])out.push({label:'当前'+AREA_NAME[area]+'代码',kind:'css',payload:{area,name:'我的'+cat,css:data.customCss[area]}});
+      }
+      if(cat==='表情包'){const cats=[...new Set(data.emoji.items.map(i=>i.cat||'未分类'))];
+        cats.forEach(c=>{const items=data.emoji.items.filter(i=>(i.cat||'未分类')===c);out.push({label:c+'（'+items.length+' 个）',kind:'emoji',payload:{cat:c,items:items.map(i=>({name:i.name,url:i.url,cat:c}))}});});}
+      if(cat==='世界书')data.worldbooks.forEach(b=>out.push({label:b.name||'未命名世界书',kind:'worldbook',payload:{name:b.name,on:b.on!==false,entries:clone(b.entries||[])}}));
+      if(cat==='人设卡')data.personas.forEach(p=>out.push({label:pname(p),kind:'persona',payload:{name:p.name,description:p.description||'',prompt:p.prompt||'',opening:p.opening||'',avatar:p.avatar||''}}));
+      if(cat==='预设')data.presets.forEach(pr=>{const c=clone(pr);delete c.id;out.push({label:pr.name||'未命名预设',kind:'preset',payload:c});});
+      if(cat==='自定义APP')C.myApps.forEach(a=>out.push({label:a.name,kind:'custom',payload:clone(a)}));
+      return out;
+    }
+
+    function doImport(post){
+      const at=post.attach;if(!at)return '没有可导入的附件';
+      const p=at.payload||{};
+      if(at.kind==='preset'){const pr=clone(p);pr.id='pr'+Date.now()+rid();pr.name=String(pr.name||at.label||'导入的预设').slice(0,40);pr.prompts=Array.isArray(pr.prompts)?pr.prompts:[];ordOf(pr);data.presets.push(pr);renderPrList&&renderPrList();}
+      else if(at.kind==='worldbook'){data.worldbooks.push(wbClean(p,at.label));renderWbList&&renderWbList();}
+      else if(at.kind==='persona'){data.personas.push(makePersona(p));renderCharacterList();}
+      else if(at.kind==='css'){const area=['desktop','chat','list'].includes(p.area)?p.area:'chat';data.customCss.profiles.push({id:'css_'+Date.now()+rid(),area,name:String(p.name||at.label||'导入的美化').slice(0,40),css:String(p.css||''),updatedAt:Date.now()});cssProfilesRender&&cssProfilesRender(area);}
+      else if(at.kind==='emoji'){emAdd(p.items||[],p.cat);}
+      else if(at.kind==='custom'){C.myApps.push({name:String(p.name||at.label||'自定义APP').slice(0,30),desc:String(p.desc||''),code:String(p.code||'')});}
+      save();return DEST[at.kind]||'本机';
+    }
+    function stampImport(post){
+      if(!post.attach){toast('这个帖子没有可导入的附件');return;}
+      const ov=vEl('div','cm27-stamp-ov');
+      const card=vEl('div','cm27-stamp-card');
+      card.append(vEl('div','cm27-stamp-sub','DAY BY DAY · 驿站'),vEl('div','cm27-stamp-title',post.title||post.attach.label),vEl('div','cm27-stamp-dest','收进「'+(DEST[post.attach.kind]||'本机')+'」'));
+      const seal=vEl('div','cm27-seal','已收进');card.append(seal);ov.append(card);document.body.append(ov);
+      try{navigator.vibrate&&navigator.vibrate(35);}catch(e){}
+      setTimeout(()=>{const dest=doImport(post);seal.classList.add('landed');card.classList.add('shake');
+        setTimeout(()=>{ov.classList.add('out');setTimeout(()=>ov.remove(),350);toast('已收进「'+dest+'」，去那里就能看到');draw();},650);
+      },520);
+    }
+
+    function postCard(post,full){
+      const card=vEl('article','cm27-post');
+      const head=vEl('div','cm27-post-head');
+      head.append(avEl(post.author));
+      const meta=vEl('div','cm27-post-meta');
+      meta.append(vEl('b','',post.author.nick),vEl('small','','@'+post.author.user+' · '+fmtT(post.time)));
+      head.append(meta,vEl('span','cm27-cat',post.cat));
+      if(post.original)head.append(vEl('span','cm27-orig','原创'));
+      card.append(head);
+      const title=vEl('button','cm27-title',post.title);title.type='button';
+      title.addEventListener('click',()=>{detailId=post.id;view='detail';draw();});
+      card.append(title);
+      if(post.body)card.append(vEl('p','cm27-body'+(full?' full':''),post.body));
+      if(post.images&&post.images.length){const g=vEl('div','cm27-imgs');post.images.forEach(src=>{const im=document.createElement('img');im.src=src;im.alt='';g.append(im);});card.append(g);}
+      if(post.original&&post.origText)card.append(vEl('div','cm27-orig-text','原创声明：'+post.origText));
+      if(post.files&&post.files.length){const fw=vEl('div','cm27-files');
+        post.files.forEach(f=>{const b=vEl('button','cm27-file','附件 · '+f.name+(f.size?'（'+Math.max(1,Math.round(f.size/1024))+' KB）':''));b.type='button';
+          b.addEventListener('click',()=>{if(!f.text){toast('附件内容未保存在本机');return;}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.text],{type:'text/plain'}));a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);});
+          fw.append(b);});
+        card.append(fw);}
+      if(post.attach){const row=vEl('div','cm27-attach');
+        row.append(vEl('span','cm27-attach-name','可导入 · '+post.attach.label));
+        const imp=vEl('button','cm27-import','导入');imp.type='button';imp.addEventListener('click',()=>stampImport(post));
+        row.append(imp);card.append(row);}
+      const acts=vEl('div','cm27-acts');
+      const liked=C.liked.includes(post.id),faved=C.faved.includes(post.id);
+      acts.append(
+        chip((liked?'♥ ':'♡ ')+((post.likes||0)+(liked?1:0)),liked,()=>{C.liked=liked?C.liked.filter(x=>x!==post.id):[...C.liked,post.id];save();draw();}),
+        chip(faved?'★ 已收藏':'☆ 收藏',faved,()=>{C.faved=faved?C.faved.filter(x=>x!==post.id):[...C.faved,post.id];save();draw();}),
+        chip('评论 '+(post.comments||[]).length,false,()=>{detailId=post.id;view='detail';draw();})
+      );
+      if(post.mine){const del=vEl('button','v26-link','删除');del.type='button';
+        del.addEventListener('click',()=>{if(!confirm('删除这个帖子？'))return;C.posts=C.posts.filter(x=>x.id!==post.id);if(view==='detail')view='feed';save();draw();});
+        acts.append(del);}
+      card.append(acts);
+      return card;
+    }
+
+    function drawFeed(root){
+      const bar=vEl('div','v26-chips cm27-cats');
+      ['全部',...CATS].forEach(c=>bar.append(chip(c,filter===c,()=>{filter=c;draw();})));
+      root.append(bar,vEl('div','v26-muted','本机社区：帖子保存在这台设备上，导入的内容会盖章收进对应的 APP。'));
+      const list=C.posts.filter(p=>filter==='全部'||p.cat===filter).slice().sort((a,b)=>b.time-a.time);
+      if(!list.length)root.append(vEl('div','empty-line','这个分类还没有帖子，来发第一帖吧。'));
+      list.forEach(p=>root.append(postCard(p,false)));
+    }
+    function drawDetail(root){
+      const post=C.posts.find(p=>p.id===detailId);
+      const back=vBtn('‹ 返回信息流',()=>{view='feed';draw();});root.append(back);
+      if(!post){root.append(vEl('div','empty-line','帖子不见了。'));return;}
+      root.append(postCard(post,true));
+      const box=vCard('评论');const body=vEl('div');box.append(body);
+      (post.comments||[]).forEach(cm=>{const r=vEl('div','cm27-comment');
+        r.append(avEl({nick:cm.nick,avatar:cm.avatar},'sm'));
+        const m=vEl('div','cm27-post-meta');m.append(vEl('b','',cm.nick),vEl('small','',fmtT(cm.time)),vEl('p','cm27-body full',cm.text));
+        r.append(m);body.append(r);});
+      if(!(post.comments||[]).length)body.append(vEl('div','v26-muted','还没有评论，说点什么吧。'));
+      const row=vEl('div','v26-row');const input=document.createElement('input');input.type='text';input.placeholder='写评论…';input.className='v26-search';input.maxLength=200;
+      const send=vBtn('发送',()=>{const t=input.value.trim();if(!t)return;post.comments=post.comments||[];post.comments.push({nick:me().nick,avatar:me().avatar,text:t,time:Date.now()});save();draw();});
+      input.addEventListener('keydown',e=>{if(e.key==='Enter')send.click();});
+      row.append(input,send);body.append(row);root.append(box);
+    }
+    function drawProfile(root){
+      const c=data.community,m=me();
+      const card=vEl('div','cm27-profile');
+      const avBtn=vEl('button','cm27-av-btn');avBtn.type='button';avBtn.append(avEl(m,'big'));avBtn.setAttribute('aria-label','更换头像');
+      const file=document.createElement('input');file.type='file';file.accept='image/*';file.hidden=true;
+      avBtn.addEventListener('click',()=>file.click());
+      file.addEventListener('change',async()=>{const f=file.files&&file.files[0];file.value='';if(!f)return;try{curUser().avatar=await squareAvatar(f);save();renderCommunityCard();draw();toast('头像已更换');}catch(e){toast('头像读取失败');}});
+      card.append(avBtn,file,vEl('b','cm27-nick',m.nick),vEl('small','cm27-user','@'+m.user),
+        vEl('p','cm27-bio',c.bio||data.equip.sign||'还没有写简介，先让这里留一片空白。'));
+      const stats=vEl('div','cm27-stats');
+      [[C.posts.filter(p=>p.mine).length,'帖子'],[C.faved.length,'收藏'],[data.personas.length,'角色'],[data.presets.length,'预设']]
+        .forEach(([n,l])=>{const d=vEl('div');d.append(vEl('b','',String(n)),vEl('span','',l));stats.append(d);});
+      card.append(stats);
+      const edit=vEl('div','cm27-edit');
+      const mkField=(label,val,max)=>{const w=vEl('div','field');const inp=document.createElement('input');inp.value=val||'';inp.maxLength=max;w.append(vEl('label','',label),inp);edit.append(w);return inp;};
+      const nickIn=mkField('昵称',c.nickname,20),userIn=mkField('账号 @',c.username,20),bioIn=mkField('简介',c.bio,120);
+      const saveBtn=vEl('button','primary-btn','保存资料');saveBtn.type='button';
+      saveBtn.addEventListener('click',()=>{const u=userIn.value.trim(),n=nickIn.value.trim();
+        if(!/^[A-Za-z0-9_\u4e00-\u9fa5]{2,20}$/.test(u)){toast('账号需为 2–20 位字母、数字、下划线或汉字');return;}
+        if(!n){toast('请填写昵称');return;}
+        c.username=u;c.nickname=n;c.bio=bioIn.value.trim().slice(0,120);save();renderCommunityCard();draw();toast('资料已保存');});
+      edit.append(saveBtn);card.append(edit);root.append(card);
+      if(C.myApps.length){const box=vCard('我的自定义APP');const body=vEl('div');box.append(body);
+        C.myApps.forEach(a=>{const r=vEl('div','v26-row');r.append(vEl('span','',a.name),vEl('span','v26-muted',a.desc||''));body.append(r);});
+        root.append(box);}
+      const tabs=vEl('div','v26-chips');
+      tabs.append(chip('我的帖子',profileTab==='posts',()=>{profileTab='posts';draw();}),
+                  chip('我的收藏',profileTab==='favs',()=>{profileTab='favs';draw();}));
+      root.append(tabs);
+      const list=(profileTab==='posts'?C.posts.filter(p=>p.mine):C.posts.filter(p=>C.faved.includes(p.id))).slice().sort((a,b)=>b.time-a.time);
+      if(!list.length)root.append(vEl('div','empty-line',profileTab==='posts'?'还没有发过帖子。':'还没有收藏，去信息流逛逛吧。'));
+      list.forEach(p=>root.append(postCard(p,false)));
+      const out=vEl('button','mini-btn danger cm27-logout','退出社区');out.type='button';
+      out.addEventListener('click',()=>{if(!confirm('退出社区？本机保存的社区资料和帖子会保留。'))return;data.community.on=false;save();renderCommunity();});
+      root.append(out);
+    }
+    function drawComposer(root){
+      root.append(vBtn('‹ 返回',()=>{view='feed';draw();}));
+      const card=vCard('发帖到驿站');const body=vEl('div');card.append(body);
+      body.append(vEl('div','v26-sub','分类（必选）'));
+      const cats=vEl('div','v26-chips');
+      CATS.forEach(c=>cats.append(chip(c,draft.cat===c,()=>{draft.cat=c;draft.attach=null;draw();})));
+      body.append(cats);
+      const field=(label,node)=>{const w=vEl('div','field');w.append(vEl('label','',label),node);body.append(w);return node;};
+      const title=document.createElement('input');title.placeholder='给帖子起个标题';title.maxLength=60;title.value=draft.title;
+      title.addEventListener('input',()=>draft.title=title.value);field('标题',title);
+      const text=document.createElement('textarea');text.placeholder='介绍一下你的作品：适合谁、怎么用、有什么小巧思…';text.value=draft.body;text.style.minHeight='96px';
+      text.addEventListener('input',()=>draft.body=text.value);field('正文',text);
+      // 原创声明
+      const origRow=vEl('label','toggle-line');const origCb=document.createElement('input');origCb.type='checkbox';origCb.checked=draft.original;
+      origRow.append(vEl('span','','原创声明（帖子会带「原创」标记）'),origCb);body.append(origRow);
+      const origText=document.createElement('input');origText.value=draft.origText;origText.maxLength=120;origText.placeholder='声明文字，例如：原创，转载请注明出处';
+      origText.addEventListener('input',()=>draft.origText=origText.value);
+      origCb.addEventListener('change',()=>{draft.original=origCb.checked;origText.disabled=!draft.original;});
+      origText.disabled=!draft.original;field('声明文字',origText);
+      // 本机内容
+      if(draft.cat){
+        body.append(vEl('div','v26-sub','从本机选择内容打包进帖子（别人点导入就能收进对应 APP）'));
+        const choices=localChoices(draft.cat);
+        if(choices.length){const row=vEl('div','v26-chips');
+          choices.forEach(ch=>row.append(chip(ch.label,!!(draft.attach&&draft.attach.label===ch.label),()=>{
+            draft.attach=(draft.attach&&draft.attach.label===ch.label)?null:{kind:ch.kind,label:ch.label,payload:clone(ch.payload)};
+            if(draft.attach&&!draft.title)draft.title=ch.label;
+            draw();})));
+          body.append(row);}
+        else body.append(vEl('div','v26-muted','本机还没有「'+draft.cat+'」内容，可以只发图文，或先去对应 APP 里做一份。'));
+        if(draft.cat==='自定义APP'){
+          const an=document.createElement('input');an.placeholder='APP 名字';an.maxLength=30;an.value=draft.appName;an.addEventListener('input',()=>draft.appName=an.value);field('自定义APP 名字',an);
+          const ad=document.createElement('input');ad.placeholder='一句话介绍';ad.maxLength=80;ad.value=draft.appDesc;ad.addEventListener('input',()=>draft.appDesc=ad.value);field('介绍',ad);
+          const ac=document.createElement('textarea');ac.placeholder='把 APP 的代码 / 说明贴在这里';ac.value=draft.appCode;ac.style.minHeight='96px';ac.addEventListener('input',()=>draft.appCode=ac.value);field('代码 / 说明',ac);
+        }
+      }
+      // 图片与附件
+      body.append(vEl('div','v26-sub','图片和附件'));
+      const imgFile=document.createElement('input');imgFile.type='file';imgFile.accept='image/*';imgFile.multiple=true;imgFile.hidden=true;
+      const attFile=document.createElement('input');attFile.type='file';attFile.multiple=true;attFile.hidden=true;
+      const btnRow=vEl('div','v26-chips');
+      btnRow.append(vBtn('添加图片',()=>imgFile.click()),vBtn('添加附件',()=>attFile.click()));
+      body.append(btnRow,imgFile,attFile);
+      imgFile.addEventListener('change',async()=>{for(const f of [...imgFile.files].slice(0,6-draft.images.length)){try{draft.images.push(await compressImage(f));}catch(e){}}imgFile.value='';draw();});
+      attFile.addEventListener('change',async()=>{for(const f of [...attFile.files].slice(0,5-draft.files.length)){
+          let txt='';if(f.size<400*1024){try{txt=await readTextFile(f);}catch(e){}}
+          draft.files.push({name:f.name,size:f.size,text:txt});}
+        attFile.value='';draw();});
+      if(draft.images.length){const g=vEl('div','cm27-imgs');
+        draft.images.forEach((src,i)=>{const w=vEl('div','cm27-imgwrap');const im=document.createElement('img');im.src=src;im.alt='';
+          const del=vEl('button','cm27-imgdel','×');del.type='button';del.addEventListener('click',()=>{draft.images.splice(i,1);draw();});
+          w.append(im,del);g.append(w);});
+        body.append(g);}
+      draft.files.forEach((f,i)=>{const r=vEl('div','v26-row');r.append(vEl('span','','附件 · '+f.name));
+        const del=vEl('button','v26-link','移除');del.type='button';del.addEventListener('click',()=>{draft.files.splice(i,1);draw();});
+        r.append(del);body.append(r);});
+      const pub=vEl('button','primary-btn cm27-publish','发布到驿站');pub.type='button';
+      pub.addEventListener('click',()=>{
+        if(!draft.cat){toast('先选一个分类');return;}
+        if(!draft.title.trim()){toast('请填写标题');return;}
+        let attach=draft.attach;
+        if(draft.cat==='自定义APP'&&draft.appName.trim())attach={kind:'custom',label:draft.appName.trim(),payload:{name:draft.appName.trim(),desc:draft.appDesc.trim(),code:draft.appCode}};
+        C.posts.unshift({id:'post'+Date.now()+rid(),cat:draft.cat,title:draft.title.trim(),body:draft.body.trim(),
+          original:draft.original,origText:draft.original?draft.origText.trim():'',
+          images:draft.images.slice(),files:draft.files.slice(),attach:attach?clone(attach):null,
+          author:me(),time:Date.now(),likes:0,comments:[],mine:true});
+        Object.assign(draft,{cat:'',title:'',body:'',original:false,images:[],files:[],attach:null,appName:'',appDesc:'',appCode:''});
+        filter='全部';view='feed';save();draw();toast('已发布到驿站');
+      });
+      body.append(pub);root.append(card);
+    }
+    function draw(){
+      app.innerHTML='';
+      const tabs=vEl('div','cm27-tabs');
+      tabs.append(chip('信息流',view==='feed'||view==='detail',()=>{view='feed';draw();}),
+                  chip('我的主页',view==='profile',()=>{view='profile';draw();}));
+      const post=vEl('button','cm27-post-btn','＋ 发帖');post.type='button';
+      post.addEventListener('click',()=>{view='compose';draw();});
+      tabs.append(post);app.append(tabs);
+      if(view==='feed')drawFeed(app);
+      else if(view==='detail')drawDetail(app);
+      else if(view==='profile')drawProfile(app);
+      else drawComposer(app);
+    }
+    const oRender=renderCommunity;
+    renderCommunity=function(){oRender();if(data.community.on)draw();};
+    save();
   })();
 
   // Init

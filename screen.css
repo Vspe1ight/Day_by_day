@@ -460,3 +460,61 @@ body #page-home .app-icon .app-glyph svg{display:none!important}
 .v26-bubble.me{align-self:flex-end;background:#ecebe6}
 .v26-post{border-top:1px solid #f0f0f2;padding:10px 0;font-size:13px;color:#2b2d2c;line-height:1.65}
 .v26-post .v26-chips{margin-top:6px}
+
+/* ===== v27 驿站社区 ===== */
+.cm27{padding:2px 0 24px}
+.cm27-tabs{display:flex;gap:8px;align-items:center;margin:4px 0 14px}
+.cm27-post-btn{margin-left:auto;border:0;background:#1f2120;color:#fff;border-radius:999px;padding:9px 18px;font-size:13px;white-space:nowrap;flex:none}
+.cm27-cats{margin-bottom:10px}
+.cm27-post{background:#fff;border:1px solid #e4e5e9;border-radius:18px;padding:16px;margin:12px 0;box-sizing:border-box}
+.cm27-post-head{display:flex;align-items:center;gap:10px;min-width:0}
+.cm27-av{flex:none;width:40px;height:40px;border-radius:50%;background:#f4f4f6;border:1px solid #ededf0;display:grid;place-items:center;font-size:15px;color:#484a4f;overflow:hidden}
+.cm27-av img{width:100%;height:100%;object-fit:cover}
+.cm27-av.sm{width:32px;height:32px;font-size:13px}
+.cm27-av.big{width:76px;height:76px;font-size:28px}
+.cm27-post-meta{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cm27-post-meta b{font-size:14px;color:#1f2120}
+.cm27-post-meta small{font-size:11px;color:#b6b8bc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm27-cat,.cm27-orig{flex:none;font-size:11px;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.cm27-cat{border:1px solid #e4e5e9;color:#484a4f;background:#fff}
+.cm27-orig{background:#1f2120;color:#fff}
+.cm27-title{display:block;border:0;background:transparent;padding:12px 0 0;text-align:left;font-size:16px;font-weight:600;color:#1f2120;line-height:1.45;overflow-wrap:anywhere}
+.cm27-body{font-size:13px;color:#484a4f;line-height:1.7;margin:8px 0 0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.cm27-body.full{-webkit-line-clamp:unset;overflow:visible}
+.cm27-imgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.cm27-imgs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:1px solid #ededf0}
+.cm27-imgwrap{position:relative}
+.cm27-imgdel{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:1px solid #ededf0;background:rgba(255,255,255,.94);color:#484a4f;font-size:15px;line-height:1;padding:0}
+.cm27-orig-text{font-size:12px;color:#8a8d93;line-height:1.65;margin-top:12px;padding-top:10px;border-top:1px solid #f0f0f2}
+.cm27-files{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cm27-file{border:1px solid #e4e5e9;background:#fff;color:#484a4f;border-radius:999px;padding:7px 14px;font-size:12px;white-space:nowrap}
+.cm27-attach{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border:1px solid #e4e5e9;border-radius:14px;background:#fafafb}
+.cm27-attach-name{flex:1 1 auto;min-width:0;font-size:13px;color:#2b2d2c;overflow-wrap:anywhere}
+.cm27-import{flex:none;border:0;background:#1f2120;color:#fff;border-radius:999px;padding:9px 20px;font-size:13px;white-space:nowrap}
+.cm27-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.cm27-comment{display:flex;gap:10px;padding:10px 0;border-top:1px solid #f0f0f2}
+.cm27-comment:first-child{border-top:0}
+.cm27-profile{background:#fff;border:1px solid #e4e5e9;border-radius:20px;padding:24px 18px 18px;margin:4px 0 14px;text-align:center;box-sizing:border-box}
+.cm27-av-btn{border:0;background:transparent;padding:0;border-radius:50%}
+.cm27-nick{display:block;font-size:19px;color:#1f2120;margin-top:12px}
+.cm27-user{display:block;font-size:13px;color:#8a8d93;margin-top:3px}
+.cm27-bio{font-size:13px;color:#484a4f;line-height:1.7;margin:12px 8px 0;overflow-wrap:anywhere}
+.cm27-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 4px;padding-top:16px;border-top:1px solid #f0f0f2}
+.cm27-stats div{display:flex;flex-direction:column;gap:2px}
+.cm27-stats b{font-size:17px;color:#1f2120}
+.cm27-stats span{font-size:11px;color:#8a8d93}
+.cm27-edit{text-align:left;margin-top:16px;padding-top:6px;border-top:1px solid #f0f0f2}
+.cm27-logout{display:block;margin:18px auto 0}
+.cm27-publish{margin-top:18px;width:100%}
+/* 盖章导入动效 */
+.cm27-stamp-ov{position:fixed;inset:0;z-index:600;background:rgba(31,33,32,.38);display:grid;place-items:center;padding:24px;box-sizing:border-box;transition:opacity .35s}
+.cm27-stamp-ov.out{opacity:0}
+.cm27-stamp-card{position:relative;background:#fff;border-radius:20px;padding:30px 26px 34px;width:min(320px,100%);text-align:center;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.18)}
+.cm27-stamp-card.shake{animation:cm27shake .32s ease}
+.cm27-stamp-sub{font-size:10px;letter-spacing:.22em;color:#b6b8bc}
+.cm27-stamp-title{font-size:17px;font-weight:600;color:#1f2120;margin-top:12px;line-height:1.5;overflow-wrap:anywhere}
+.cm27-stamp-dest{font-size:13px;color:#8a8d93;margin-top:8px}
+.cm27-seal{position:absolute;right:20px;bottom:18px;width:78px;height:78px;border:3px solid #c8372d;border-radius:50%;color:#c8372d;display:grid;place-items:center;font-size:17px;font-weight:700;letter-spacing:.08em;transform:rotate(-12deg) scale(2.4);opacity:0;background:rgba(200,55,45,.05)}
+.cm27-seal.landed{animation:cm27stamp .38s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes cm27stamp{0%{transform:rotate(-12deg) scale(2.4);opacity:0}60%{opacity:1}100%{transform:rotate(-12deg) scale(1);opacity:1}}
+@keyframes cm27shake{0%,100%{transform:translateY(0)}30%{transform:translateY(3px)}60%{transform:translateY(-2px)}}
