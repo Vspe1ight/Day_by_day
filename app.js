@@ -100,7 +100,7 @@
     chat:'<path d="M5 5.500h14a2 2 0 012 2V15a2 2 0 01-2 2h-7l-4.500 3.500V17H5a2 2 0 01-2-2V7.500a2 2 0 012-2z"/>',
     trash:'<path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12h8.400L17 7M10.500 11v5M13.500 11v5"/>'
   };
-  function hydrateIcons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{if(el.dataset.done===el.dataset.icon)return;el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[el.dataset.icon]||'')+'</svg>';el.dataset.done=el.dataset.icon;});}
+  function hydrateIcons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{if(el.classList.contains('app-glyph')){el.innerHTML='';return;}if(el.dataset.done===el.dataset.icon)return;el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[el.dataset.icon]||'')+'</svg>';el.dataset.done=el.dataset.icon;});}
   function personaAvatar(el,p){el.innerHTML='';if(p&&p.avatar){const img=document.createElement('img');img.src=p.avatar;img.alt='';el.append(img);}else el.textContent=((p&&p.name)||'角').trim().slice(0,1)||'角';}
   async function readTextFile(f){const buf=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(buf).replace(/^\uFEFF/,'');}catch{try{return new TextDecoder('gb18030').decode(buf);}catch{return new TextDecoder('utf-8').decode(buf);}}}
 
@@ -1347,9 +1347,9 @@
   const qinStage=()=>$('#qinStage');
   ['play','playing'].forEach(ev=>au().addEventListener(ev,()=>qinStage().classList.add('playing')));['pause','ended','emptied'].forEach(ev=>au().addEventListener(ev,()=>qinStage().classList.remove('playing')));
   function playTrack(i){if(i<0||i>=tracks.length)return;curTrack=i;au().src=tracks[i].src;$('#qinTrackTitle').textContent=tracks[i].title||'正在播放';$('#qinLyric').textContent='歌词显示区 · 需接入歌词来源';au().play().catch(()=>{});renderMusic();}
-  $('#musicNext').addEventListener('click',()=>{if(tracks.length)playTrack((curTrack+1)%tracks.length);});
+  $('#musicNext').addEventListener('click',()=>{if(tracks.length)playTrack((data.v26&&data.v26.musicMode==='shuffle'&&tracks.length>1)?Math.floor(Math.random()*tracks.length):(curTrack+1)%tracks.length);});
   $('#musicPrev').addEventListener('click',()=>{if(tracks.length)playTrack((curTrack-1+tracks.length)%tracks.length);});
-  au().addEventListener('ended',()=>{if(tracks.length>1)playTrack((curTrack+1)%tracks.length);});
+  au().addEventListener('ended',()=>{const mode=(data.v26&&data.v26.musicMode)||'seq';if(mode==='single'){au().currentTime=0;au().play().catch(()=>{});return;}if(tracks.length>1)playTrack(mode==='shuffle'?Math.floor(Math.random()*tracks.length):(curTrack+1)%tracks.length);});
   $('#musicAddFile').addEventListener('click',()=>$('#musicFile').click());
   $('#musicFile').addEventListener('change',e=>{const fs=[...(e.target.files||[])];e.target.value='';fs.forEach(f=>tracks.push({id:'f'+Date.now()+Math.random(),title:f.name.replace(/\.[^.]+$/,''),src:URL.createObjectURL(f),local:true}));renderMusic();if(fs.length&&curTrack<0)playTrack(tracks.length-fs.length);});
   $('#musicAddUrl').addEventListener('click',()=>ask({title:'添加音乐链接',hint:'填音频文件的直链（mp3 / m4a / ogg 等）。',ok:'添加'},v=>{if(!/^https?:\/\//i.test(v)){toast('链接需要以 http:// 或 https:// 开头');return;}const title=urlTitle(v);data.music.urls.push({title,url:v});save();tracks.push({id:'u'+v,title,src:v,local:false});renderMusic();}));
@@ -2707,7 +2707,7 @@
 
 
   // ----- screen fit (top / bottom bars) -----
-  const DBD_VERSION='2026-12-22 · build 25';window.DBD_VERSION=DBD_VERSION;
+  const DBD_VERSION='2026-12-22 · build 26';window.DBD_VERSION=DBD_VERSION;
   const FIT_PRESETS=[['自动（推荐）',null],['iPhone 灵动岛',{top:59,bottom:16,bar:58}],['iPhone 刘海',{top:47,bottom:16,bar:58}],['安卓挖孔屏',{top:30,bottom:10,bar:58}],['无刘海 / 平板 / 电脑',{top:0,bottom:6,bar:58}]];
   function fitCfg(){if(!data.screen||typeof data.screen!=='object')data.screen={mode:'auto',top:0,bottom:8,bar:58};return data.screen;}
   function applyScreen(){
@@ -2819,6 +2819,395 @@
   $('#editAlmanac').addEventListener('click',()=>{const suitable=prompt('今日宜做什么？',almanacCopy.suitable||'阅读　散步　写作');if(suitable===null)return;const avoid=prompt('今日忌做什么？',almanacCopy.avoid||'拖延　熬夜　匆忙');if(avoid===null)return;const eat=prompt('今天适合吃什么？',almanacCopy.eat||'热汤　时令水果');if(eat===null)return;const doWhat=prompt('今天适合做什么？',almanacCopy.do||'整理房间　慢走');if(doWhat===null)return;const color=prompt('今日幸运色名称',almanacCopy.color||'墨灰');if(color===null)return;almanacCopy.suitable=suitable;almanacCopy.avoid=avoid;almanacCopy.eat=eat;almanacCopy.do=doWhat;almanacCopy.color=color;localStorage.setItem('day_by_day_almanac',JSON.stringify(almanacCopy));renderDesktopCalendar();});
   function renderHomePersona(){const p=data.personas?.find(x=>x.id===data.activePersona)||data.personas?.[0];if(!p)return;$('#homePersonaName').innerHTML='';$('#homePersonaName').textContent=pname(p)+' · 今日来信';$('#homePersonaAvatar').textContent=((p.name||'').trim()||'✧').slice(0,1);const last=(p.chat||[]).filter(m=>m.role==='assistant').slice(-1)[0];$('#homePersonaText').textContent=p.homeMessage||localStorage.getItem('day_by_day_persona_note')||last?.content||'今天也给自己留一点时间吧。慢慢来，我在这里。';}
   $('#editPersonaNote').addEventListener('click',()=>{const p=data.personas?.find(x=>x.id===data.activePersona)||data.personas?.[0];const current=$('#homePersonaText').textContent;const msg=prompt('编辑桌面上的角色留言',current);if(msg===null)return; if(p){p.homeMessage=msg.trim();}localStorage.setItem('day_by_day_persona_note',msg.trim());$('#homePersonaText').textContent=msg.trim();});
+  // =====================================================================
+  // v26 功能增强层：每 APP 1-2 个真功能，纯前端，新字段带默认值
+  // =====================================================================
+  data.v26={pinned:[],readAt:{},charQ:'',charSort:'recent',albumQ:'',albumFavOnly:false,albumFav:[],memQ:'',memTag:'',watchLog:[],watchPos:{},musicMode:'seq',musicHist:[],musicNotes:{},lockLog:[],outfits:[],themeSnaps:[],posts:[],...(data.v26||{})};
+  const V=data.v26;
+  ['pinned','albumFav','watchLog','musicHist','lockLog','outfits','themeSnaps','posts'].forEach(k=>{if(!Array.isArray(V[k]))V[k]=[];});
+  ['readAt','watchPos','musicNotes'].forEach(k=>{if(!V[k]||typeof V[k]!=='object')V[k]={};});
+  const vEl=(tag,cls,txt)=>mk(tag,cls,txt);
+  const vCard=(title)=>{const c=vEl('div','v26-card');if(title)c.append(vEl('div','v26-card-t',title));return c;};
+  const vChip=(label,on,fn)=>{const b=vEl('button','bind-chip'+(on?' on':''),label);b.type='button';b.addEventListener('click',fn);return b;};
+  const vBtn=(label,fn)=>{const b=vEl('button','mini-btn',label);b.type='button';b.addEventListener('click',fn);return b;};
+  const vTime=t=>{if(!t)return'';const d=new Date(t),now=new Date();if(dateKey(d)===dateKey(now))return d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});return (d.getMonth()+1)+'月'+d.getDate()+'日';};
+  const lastMsg=p=>(p.chat||[]).filter(m=>m.content).slice(-1)[0];
+
+  // ----- 来信：搜索 / 排序 / 置顶 / 未读 / 最后消息预览 -----
+  (function(){
+    const list=$('#characterList');if(!list)return;
+    const bar=vEl('div','v26-bar');
+    const q=document.createElement('input');q.type='text';q.placeholder='搜索角色…';q.className='v26-search';q.value=V.charQ||'';
+    q.addEventListener('input',()=>{V.charQ=q.value.trim();renderCharacterList();});
+    const sorts=vEl('div','v26-chips');
+    [['recent','最近聊天'],['name','按名字'],['pinned','置顶优先']].forEach(([v,n])=>sorts.append(vChip(n,(V.charSort||'recent')===v,()=>{V.charSort=v;save();renderCharacterList();})));
+    bar.append(q,sorts);list.before(bar);
+    const orig=renderCharacterList;
+    renderCharacterList=function(){
+      orig();
+      $$('.v26-chips .bind-chip',bar).forEach((c,i)=>c.classList.toggle('on',['recent','name','pinned'][i]===(V.charSort||'recent')));
+      const rows=$$('.character-row',list);
+      const items=rows.map((row,i)=>({row,p:data.personas[i]})).filter(x=>x.p);
+      items.forEach(({row,p})=>{
+        const lm=lastMsg(p),meta=$('.character-meta',row);
+        if(meta&&lm){const sm=meta.querySelector('span');if(sm)sm.textContent=(lm.role==='user'?'你：':'')+String(lm.content).replace(/\s+/g,' ').slice(0,26);}
+        const unread=(p.chat||[]).filter(m=>m.role==='assistant'&&m.time>(V.readAt[p.id]||0)).length;
+        if(unread&&p.id!==data.activePersona){const bd=vEl('span','v26-badge',unread>99?'99+':String(unread));$('.character-avatar',row)?.append(bd);}
+        if(lm)row.append(vEl('span','v26-row-time',vTime(lm.time)));
+        const pin=vEl('button','v26-pin'+(V.pinned.includes(p.id)?' on':''),V.pinned.includes(p.id)?'已置顶':'置顶');pin.type='button';
+        pin.addEventListener('click',e=>{e.stopPropagation();V.pinned=V.pinned.includes(p.id)?V.pinned.filter(x=>x!==p.id):[p.id,...V.pinned];save();renderCharacterList();});
+        row.append(pin);
+        row.style.display=(!V.charQ||pname(p).includes(V.charQ)||(p.description||'').includes(V.charQ))?'':'none';
+      });
+      const key=x=>V.charSort==='name'?pname(x.p):'';
+      items.sort((a,b)=>{
+        const pa=V.pinned.includes(a.p.id)?0:1,pb=V.pinned.includes(b.p.id)?0:1;
+        if(V.charSort==='name')return pa-pb||key(a).localeCompare(key(b),'zh');
+        return pa-pb||((lastMsg(b.p)?.time||0)-(lastMsg(a.p)?.time||0));
+      }).forEach(({row})=>list.append(row));
+      if(V.charQ&&!items.some(({row})=>row.style.display!=='none'))list.append(vEl('div','empty-line','没有找到这个角色。'));
+    };
+    const origEnter=enterChat;
+    enterChat=function(id){V.readAt[id]=Date.now();save();origEnter(id);};
+  })();
+
+  // ----- 锦鲤：连续天数 / 本月签到 / 历史记录 -----
+  (function(){
+    const strip=$('#recentCatchStrip');if(!strip)return;
+    const card=vCard('捞鱼签到');const body=vEl('div');card.append(body);strip.after(card);
+    const draw=()=>{
+      body.innerHTML='';
+      const days=new Set(data.catches.map(c=>c.date).filter(Boolean));
+      let streak=0;const d=new Date();if(!days.has(dateKey(d)))d.setDate(d.getDate()-1);
+      while(days.has(dateKey(d))){streak++;d.setDate(d.getDate()-1);}
+      body.append(vEl('div','v26-statline','连续捞鱼 '+streak+' 天 · 累计收获 '+data.catches.length+' 件 · 捞过 '+days.size+' 天'));
+      const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),dim=new Date(y,mo+1,0).getDate();
+      const cal=vEl('div','v26-minical');
+      for(let i=1;i<=dim;i++){const k=dateKey(new Date(y,mo,i));cal.append(vEl('span','v26-calday'+(days.has(k)?' hit':'')+(k===dateKey(now)?' today':''),String(i)));}
+      body.append(vEl('div','v26-sub',(mo+1)+' 月签到'),cal);
+      const hist=data.catches.slice(-10).reverse();
+      if(hist.length){body.append(vEl('div','v26-sub','历史记录'));
+        hist.forEach(c=>{const r=vEl('div','v26-row');r.append(vEl('span','',c.name||''),vEl('span','v26-muted',(c.rarity||'')+' · '+(c.date?fmtShort(c.date):'')));body.append(r);});}
+    };
+    const o1=renderFish;renderFish=function(){o1();draw();};
+    const o2=renderFishStrip;renderFishStrip=function(){o2();draw();};
+    draw();
+  })();
+
+  // ----- 相册：搜索 / 收藏 / 按月分组 -----
+  (function(){
+    const grid=$('#albumGrid');if(!grid)return;
+    const bar=vEl('div','v26-bar');
+    const q=document.createElement('input');q.type='text';q.placeholder='搜索照片名字或提示词…';q.className='v26-search';
+    q.addEventListener('input',()=>{V.albumQ=q.value.trim();renderAlbum();});
+    const fav=vChip('只看收藏',!!V.albumFavOnly,()=>{V.albumFavOnly=!V.albumFavOnly;save();renderAlbum();});
+    bar.append(q,fav);$('.album-tabs')?.after(bar);
+    const orig=renderAlbum;
+    renderAlbum=function(){
+      orig();fav.classList.toggle('on',!!V.albumFavOnly);
+      const items=data.photos.slice().reverse().filter(p=>activeAlbum==='all'||(activeAlbum==='gen'?p.source==='chat':p.source!=='chat'));
+      const cards=$$('.album-card',grid);let lastMonth='';
+      cards.forEach((card,i)=>{
+        const item=items[i];if(!item)return;
+        const isFav=V.albumFav.includes(item.id);
+        const fb=vEl('button','v26-fav'+(isFav?' on':''),isFav?'♥':'♡');fb.type='button';fb.setAttribute('aria-label','收藏');
+        fb.addEventListener('click',e=>{e.stopPropagation();V.albumFav=isFav?V.albumFav.filter(x=>x!==item.id):[...V.albumFav,item.id];save();renderAlbum();});
+        card.append(fb);
+        const hay=((item.name||'')+' '+(item.prompt||'')).toLowerCase();
+        const show=(!V.albumQ||hay.includes(V.albumQ.toLowerCase()))&&(!V.albumFavOnly||isFav);
+        card.style.display=show?'':'none';
+        if(show&&item.time){const d=new Date(item.time),mk2=d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月';
+          if(mk2!==lastMonth){lastMonth=mk2;const h=vEl('div','v26-month',mk2);card.before(h);}}
+      });
+      if((V.albumQ||V.albumFavOnly)&&!cards.some(c=>c.style.display!=='none'))grid.append(vEl('div','empty-line','没有符合的照片。'));
+    };
+  })();
+
+  // ----- 日程：今日汇总 / 重复提醒 -----
+  (function(){
+    const page=$('#page-calendar');if(!page)return;
+    const card=vCard('今日待办汇总');const body=vEl('div');card.append(body);
+    $('.calendar-card',page)?.before(card);
+    let repeat='none';
+    const modal=$('#taskModal .modal')||$('#taskModal');
+    if(modal){const row=vEl('div','v26-chips');row.style.margin='10px 0';
+      [['none','不重复'],['daily','每天 ×7'],['weekly','每周 ×4']].forEach(([v,n])=>row.append(vChip(n,v==='none',()=>{repeat=v;$$('.bind-chip',row).forEach((c,i)=>c.classList.toggle('on',['none','daily','weekly'][i]===v));})));
+      const saveBtn=$('#saveTask');if(saveBtn)saveBtn.before(row);else modal.append(row);}
+    const origAdd=addTask;
+    addTask=function(title,date,time,note){
+      const ok=origAdd(title,date,time,note);if(!ok||repeat==='none')return ok;
+      const base=parseDate(date||dateKey(new Date())),n=repeat==='daily'?6:3,step=repeat==='daily'?1:7;
+      for(let i=1;i<=n;i++){const d=new Date(base);d.setDate(d.getDate()+i*step);
+        data.tasks.push({id:Date.now()+Math.random()+i,title:title.trim(),date:dateKey(d),time:time||'',note:note||'',done:false,repeat});}
+      save();renderCalendar();toast('已生成 '+(n+1)+' 次重复提醒');return ok;
+    };
+    const draw=()=>{
+      body.innerHTML='';const tk=dateKey(new Date());
+      const todayTasks=data.tasks.filter(t=>t.date===tk).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+      const overdue=data.tasks.filter(t=>t.date<tk&&!t.done);
+      const weekEnd=new Date();weekEnd.setDate(weekEnd.getDate()+7);
+      const week=data.tasks.filter(t=>t.date>tk&&t.date<=dateKey(weekEnd)&&!t.done);
+      body.append(vEl('div','v26-statline','今天 '+todayTasks.length+' 项 · 已完成 '+todayTasks.filter(t=>t.done).length+' · 逾期未完成 '+overdue.length+' · 未来 7 天 '+week.length+' 项'));
+      if(!todayTasks.length)body.append(vEl('div','v26-muted','今天还没有安排，轻松一点也好。'));
+      todayTasks.forEach(t=>{const r=vEl('div','v26-row');
+        const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!t.done;cb.addEventListener('change',()=>toggleTask(t.id));
+        r.append(cb,vEl('span',t.done?'v26-done':'',(t.time?t.time+' ':'')+t.title));body.append(r);});
+      if(overdue.length){body.append(vEl('div','v26-sub','逾期未完成'));
+        overdue.slice(0,5).forEach(t=>{const r=vEl('div','v26-row');r.append(vEl('span','',t.title),vEl('span','v26-muted',fmtShort(t.date)));body.append(r);});}
+    };
+    const orig=renderCalendar;renderCalendar=function(){orig();draw();};
+  })();
+
+  // ----- 鸿爪：搜索 / 标签筛选 / 导出 -----
+  (function(){
+    const host=$('#memList');if(!host)return;
+    const bar=vEl('div','v26-bar');
+    const q=document.createElement('input');q.type='text';q.placeholder='搜索记忆…';q.className='v26-search';
+    q.addEventListener('input',()=>{V.memQ=q.value.trim();renderMemory();});
+    const exp=vBtn('导出记忆',()=>{
+      if(!data.memories.length){toast('还没有记忆');return;}
+      const txt=data.memories.map(m=>'['+memScope(m)+'] '+m.text+((m.tags&&m.tags.length)?' #'+m.tags.join(' #'):'')).join('\n');
+      downloadBlob(new Blob([txt],{type:'text/plain;charset=utf-8'}),'hongzhua-memories.txt');toast('已导出 '+data.memories.length+' 条记忆');
+    });
+    const tagRow=vEl('div','v26-chips');
+    bar.append(q,exp,tagRow);$('#memFilter')?.after(bar);
+    const orig=renderMemory;
+    renderMemory=function(){
+      orig();
+      const tags=[...new Set(data.memories.flatMap(m=>m.tags||[]))];
+      tagRow.innerHTML='';tagRow.append(vChip('全部标签',!V.memTag,()=>{V.memTag='';renderMemory();}));
+      tags.forEach(t=>tagRow.append(vChip('#'+t,V.memTag===t,()=>{V.memTag=V.memTag===t?'':t;renderMemory();})));
+      const list=data.memories.filter(m=>memFilter==='all'||(memFilter==='common'?!m.personaId:m.personaId===memFilter))
+        .sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.time-a.time);
+      $$('.mem-item',host).forEach((it,i)=>{
+        const m=list[i];if(!m)return;
+        if(m.tags&&m.tags.length){const tr=vEl('div','v26-tags');m.tags.forEach(t=>tr.append(vEl('span','v26-tag','#'+t)));it.querySelector('.mem-text')?.append(tr);}
+        const btns=it.querySelector('.mem-btns');
+        if(btns){const tb=vEl('button','','标签');tb.type='button';
+          tb.addEventListener('click',()=>ask({title:'记忆标签',hint:'多个标签用空格或逗号分开，例如：喜好 约定',value:(m.tags||[]).join(' '),ok:'保存'},
+            v=>{m.tags=v.split(/[\s,，]+/).map(s=>s.replace(/^#/,'')).filter(Boolean).slice(0,6);save();renderMemory();}));
+          btns.append(tb);}
+        const show=(!V.memQ||m.text.includes(V.memQ))&&(!V.memTag||(m.tags||[]).includes(V.memTag));
+        it.style.display=show?'':'none';
+      });
+    };
+  })();
+
+  // ----- 西窗：书签 / 继续阅读 -----
+  (function(){
+    const list=$('#bookList');if(!list)return;
+    const cont=vEl('div');list.before(cont);
+    const oBooks=renderBooks;
+    renderBooks=function(){oBooks();cont.innerHTML='';
+      const last=data.books.filter(b=>b.lastRead).sort((a,b)=>b.lastRead-a.lastRead)[0];
+      if(last){const pct=Math.min(100,Math.round(last.pos/Math.max(1,last.text.length)*100));
+        const b=vBtn('继续阅读《'+last.title+'》· 已读 '+pct+'%',()=>openBook(last.id));b.classList.add('v26-wide');cont.append(b);}};
+    const page=$('#readerPage');if(!page)return;
+    const card=vCard('书签');const body=vEl('div');card.append(body);
+    $('.reader-ctl')?.after(card);
+    const draw=()=>{body.innerHTML='';const b=curBook;if(!b){body.append(vEl('div','v26-muted','打开一本书后可以加书签。'));return;}
+      b.marks=Array.isArray(b.marks)?b.marks:[];
+      body.append(vBtn('＋ 在这一页加书签',()=>{b.marks.push({pos:b.pos,snippet:pageText().replace(/\s+/g,' ').slice(0,24),time:Date.now()});save();draw();toast('书签已加上');}));
+      if(!b.marks.length)body.append(vEl('div','v26-muted','还没有书签。'));
+      b.marks.slice().sort((a,c)=>a.pos-c.pos).forEach(mk2=>{
+        const r=vEl('div','v26-row');
+        const go2=vEl('button','v26-link',Math.round(mk2.pos/Math.max(1,b.text.length)*100)+'% · '+mk2.snippet+'…');go2.type='button';
+        go2.addEventListener('click',()=>{b.pos=mk2.pos;renderReader();$('#scr-reader .set-scroll').scrollTop=0;});
+        const del=vEl('button','v26-link','删除');del.type='button';
+        del.addEventListener('click',()=>{b.marks=b.marks.filter(x=>x!==mk2);save();draw();});
+        r.append(go2,del);body.append(r);});};
+    const oReader=renderReader;
+    renderReader=function(){oReader();if(curBook){curBook.lastRead=Date.now();save();}draw();};
+  })();
+
+  // ----- 对影：观影记录 / 评分 / 进度记忆 -----
+  (function(){
+    const v=$('#watchVideo');if(!v)return;
+    const card=vCard('观影记录');const body=vEl('div');card.append(body);
+    $('.co-chat',$('#scr-watch'))?.before(card);
+    let rating=0;
+    const stars=vEl('div','v26-stars');
+    const drawStars=()=>{stars.innerHTML='';for(let i=1;i<=5;i++){const s=vEl('button','v26-star'+(i<=rating?' on':''),'★');s.type='button';
+      s.addEventListener('click',()=>{rating=rating===i?0:i;drawStars();});stars.append(s);}};
+    const draw=()=>{body.innerHTML='';drawStars();
+      const row=vEl('div','v26-row');row.append(vEl('span','','给这部打分'),stars);body.append(row);
+      body.append(vBtn('记下这次观影',()=>{
+        const title=($('#watchTitle').value||'').trim()||'未命名影片';
+        V.watchLog.unshift({title,rating,pos:Math.floor(v.currentTime||0),dur:isFinite(v.duration)?Math.floor(v.duration):0,time:Date.now()});
+        V.watchLog=V.watchLog.slice(0,50);save();draw();toast('已记进观影记录');}));
+      if(!V.watchLog.length)body.append(vEl('div','v26-muted','还没有观影记录。'));
+      V.watchLog.slice(0,10).forEach(x=>{const r=vEl('div','v26-row');
+        r.append(vEl('span','',x.title+(x.rating?' '+'★'.repeat(x.rating):'')),
+          vEl('span','v26-muted','看到 '+fmtT(x.pos)+(x.dur?' / '+fmtT(x.dur):'')+' · '+vTime(x.time)));body.append(r);});};
+    const key=()=>($('#watchTitle').value||'').trim()||data.watch.url||'';
+    let lastSave=0;
+    v.addEventListener('timeupdate',()=>{const now=Date.now();if(now-lastSave<4000||!key())return;lastSave=now;V.watchPos[key()]=Math.floor(v.currentTime);save();});
+    v.addEventListener('loadedmetadata',()=>{const p=V.watchPos[key()];if(p&&p>5&&(!isFinite(v.duration)||p<v.duration-10)){v.currentTime=p;toast('已回到上次看到的 '+fmtT(p));}});
+    draw();
+  })();
+
+  // ----- 和鸣：播放模式 / 听歌记录 / 歌词备注 -----
+  (function(){
+    const list=$('#musicList');if(!list)return;
+    const card=vCard('播放模式与记录');const body=vEl('div');card.append(body);list.before(card);
+    const draw=()=>{body.innerHTML='';
+      const modes=vEl('div','v26-chips');
+      [['seq','顺序循环'],['shuffle','随机播放'],['single','单曲循环']].forEach(([m,n])=>
+        modes.append(vChip(n,(V.musicMode||'seq')===m,()=>{V.musicMode=m;save();draw();toast('已切换为'+n);})));
+      body.append(modes);
+      const tr=tracks[curTrack];
+      body.append(vEl('div','v26-sub',tr?'歌词备注 · '+tr.title:'歌词备注（播放一首后可写）'));
+      const ta=document.createElement('textarea');ta.className='v26-note';ta.placeholder='把喜欢的歌词或这一刻的心情写在这里…';
+      ta.value=tr?(V.musicNotes[tr.title]||''):'';ta.disabled=!tr;
+      ta.addEventListener('input',()=>{if(tr){V.musicNotes[tr.title]=ta.value;save();}});
+      body.append(ta);
+      if(V.musicHist.length){body.append(vEl('div','v26-sub','最近听过'));
+        V.musicHist.slice(0,8).forEach(h=>{const r=vEl('div','v26-row');
+          r.append(vEl('span','',h.title),vEl('span','v26-muted',vTime(h.time)));body.append(r);});}};
+    const oPlay=playTrack;
+    playTrack=function(i){oPlay(i);const tr=tracks[i];
+      if(tr){V.musicHist.unshift({title:tr.title,time:Date.now()});V.musicHist=V.musicHist.slice(0,50);save();
+        if(V.musicNotes[tr.title])$('#qinLyric').textContent=V.musicNotes[tr.title].split('\n')[0].slice(0,40);}
+      draw();};
+    const oRender=renderMusic;renderMusic=function(){oRender();draw();};
+    draw();
+  })();
+
+  // ----- 归巢：专注预设 / 锁定记录 -----
+  (function(){
+    const idle=$('#lockIdle');if(!idle)return;
+    const card=vCard('一键专注预设');const row=vEl('div','v26-chips');card.append(row);idle.prepend(card);
+    const presets=[['专注 25 分钟',25,['来信','驿站','和鸣']],['睡前 1 小时',60,['来信','驿站','对影','和鸣']],['学习 2 小时',120,['来信','锦鲤','驿站','对影']]];
+    presets.forEach(([n,min,apps])=>row.append(vBtn(n,()=>{
+      lockMin=min;lockSel=new Set(apps.filter(a=>lockableLabels().includes(a)));renderLockChips();
+      toast('已选好「'+n+'」，点开始锁定即可');})));
+    const stat=vEl('div','v26-muted');card.append(stat);
+    const drawStat=()=>{const done=V.lockLog.filter(x=>x.ended);
+      const mins=done.reduce((a,x)=>a+Math.round((x.ended-x.started)/60000),0);
+      stat.textContent='已完成锁定 '+done.length+' 次 · 累计专注约 '+mins+' 分钟';};
+    $('#lockStart')?.addEventListener('click',()=>{if(data.lock&&lockActive()){
+      V.lockLog.unshift({started:data.lock.started||Date.now(),until:data.lock.until,apps:[...data.lock.apps],ended:0});
+      V.lockLog=V.lockLog.slice(0,50);save();}});
+    const oState=renderLockState;
+    renderLockState=function(){oState();
+      if(!lockActive()){const open=V.lockLog.find(x=>!x.ended);
+        if(open){open.ended=Date.now();save();}}
+      drawStat();};
+    drawStat();
+  })();
+
+  // ----- 安栖：目标进度 / 连续记录 / 心情分布 -----
+  (function(){
+    const scr=$('#scr-health .set-scroll');if(!scr)return;
+    const card=vCard('今日目标进度');const body=vEl('div');card.append(body);scr.prepend(card);
+    const bar=(label,val,goal,unit)=>{const pct=Math.min(100,Math.round(val/Math.max(1,goal)*100));
+      const w=vEl('div','v26-goal');w.append(vEl('div','v26-row',label+' '+val+' / '+goal+' '+unit+' · '+pct+'%'));
+      const track=vEl('div','v26-track');const fill=vEl('i');fill.style.width=pct+'%';track.append(fill);w.append(track);return w;};
+    const draw=()=>{body.innerHTML='';const day=hday();
+      body.append(bar('喝水',day.water||0,Number(data.health.goalWater)||8,'杯'));
+      body.append(bar('睡眠',Number(day.sleep)||0,Number(data.health.goalSleep)||8,'小时'));
+      let streak=0;const d=new Date();
+      const has=k=>{const x=data.health.days[k];return x&&(x.water>0||x.sleep!==''&&x.sleep!=null||x.mood||x.note);};
+      if(!has(dateKey(d)))d.setDate(d.getDate()-1);
+      while(has(dateKey(d))){streak++;d.setDate(d.getDate()-1);}
+      const moods={};for(let i=6;i>=0;i--){const dd=new Date();dd.setDate(dd.getDate()-i);
+        const m=(data.health.days[dateKey(dd)]||{}).mood;if(m)moods[m]=(moods[m]||0)+1;}
+      const moodTxt=Object.entries(moods).map(([m,n])=>m+' '+n+' 天').join(' · ')||'近 7 天还没记心情';
+      body.append(vEl('div','v26-statline','连续记录 '+streak+' 天 · 本周心情：'+moodTxt));};
+    const oFill=fillHealth;fillHealth=function(){oFill();draw();};
+    draw();
+  })();
+
+  // ----- 羽衣：随机搭配 / 保存搭配 -----
+  (function(){
+    const grid=$('#wardGrid');if(!grid)return;
+    const card=vCard('今日搭配');const body=vEl('div');card.append(body);grid.before(card);
+    let combo=null;
+    const draw=()=>{body.innerHTML='';
+      const row=vEl('div','v26-chips');
+      row.append(vBtn('随机搭配一套',()=>{
+        const cats=['上装','下装','连衣裙','外套','鞋','配饰'];
+        combo=cats.map(c=>{const pool=data.wardrobe.filter(w=>w.cat===c);
+          return pool.length?pool[Math.floor(Math.random()*pool.length)]:null;}).filter(Boolean);
+        if(combo.some(w=>w.cat==='连衣裙'))combo=combo.filter(w=>w.cat!=='上装'&&w.cat!=='下装');
+        if(!combo.length){toast('衣橱还是空的，先添加几件衣服');combo=null;}
+        draw();}));
+      if(combo&&combo.length)row.append(vBtn('保存这套搭配',()=>{
+        ask({title:'给这套搭配起个名字',value:'搭配 '+(V.outfits.length+1),ok:'保存'},name=>{
+          V.outfits.unshift({name,items:combo.map(w=>w.id),time:Date.now()});save();draw();toast('搭配已保存');});}));
+      body.append(row);
+      if(combo&&combo.length)body.append(vEl('div','v26-statline',combo.map(w=>(w.name||'未命名')+'（'+w.cat+'）').join(' + ')));
+      if(V.outfits.length){body.append(vEl('div','v26-sub','已保存的搭配'));
+        V.outfits.slice(0,10).forEach(o=>{const r=vEl('div','v26-row');
+          const names=o.items.map(id=>data.wardrobe.find(w=>w.id===id)?.name||'已删除单品').join(' + ');
+          r.append(vEl('span','',o.name+'：'+names));
+          const del=vEl('button','v26-link','删除');del.type='button';
+          del.addEventListener('click',()=>{V.outfits=V.outfits.filter(x=>x!==o);save();draw();});
+          r.append(del);body.append(r);});}};
+    const oRender=renderWardrobe;renderWardrobe=function(){oRender();draw();};
+    draw();
+  })();
+
+  // ----- 换羽：方案预览 / 复制方案 -----
+  (function(){
+    const scr=$('#scr-looks .set-scroll');if(!scr)return;
+    const card=vCard('当前方案预览');const body=vEl('div');card.append(body);scr.prepend(card);
+    const draw=()=>{body.innerHTML='';const t=data.theme;
+      const prev=vEl('div','v26-preview');
+      const b1=vEl('div','v26-bubble other','今天湖边的风很轻。');
+      const b2=vEl('div','v26-bubble me','那我们去湖边坐一会儿吧。');
+      b1.style.fontSize=(t.fontSize||14)+'px';b2.style.fontSize=(t.fontSize||14)+'px';
+      if(t.shape==='square'){b1.style.borderRadius='6px';b2.style.borderRadius='6px';}
+      if(t.shape==='round'){b1.style.borderRadius='999px';b2.style.borderRadius='999px';}
+      prev.append(b1,b2);body.append(prev);
+      body.append(vEl('div','v26-muted','气泡形状 / 字号随「聊天页面」设置实时变化；CSS 方案在下方各区域里保存。'));
+      const row=vEl('div','v26-chips');
+      row.append(vBtn('复制当前方案',()=>{
+        ask({title:'复制当前美化方案',hint:'会把主题设置和三区 CSS 一起存成一份副本',value:'我的方案 '+(V.themeSnaps.length+1),ok:'复制保存'},name=>{
+          V.themeSnaps.unshift({name,theme:JSON.parse(JSON.stringify(data.theme)),
+            css:{desktop:data.customCss.desktop,chat:data.customCss.chat,list:data.customCss.list},time:Date.now()});
+          save();draw();toast('方案已复制保存');});}));
+      body.append(row);
+      V.themeSnaps.slice(0,10).forEach(s=>{const r=vEl('div','v26-row');
+        r.append(vEl('span','',s.name),vEl('span','v26-muted',vTime(s.time)));
+        const apply=vEl('button','v26-link','应用');apply.type='button';
+        apply.addEventListener('click',()=>{data.theme={...data.theme,...JSON.parse(JSON.stringify(s.theme))};
+          data.customCss.desktop=s.css.desktop;data.customCss.chat=s.css.chat;data.customCss.list=s.css.list;
+          applyTheme();applyCustomCss();save();refreshLooks();toast('已应用「'+s.name+'」');});
+        const del=vEl('button','v26-link','删除');del.type='button';
+        del.addEventListener('click',()=>{V.themeSnaps=V.themeSnaps.filter(x=>x!==s);save();draw();});
+        r.append(apply,del);body.append(r);});};
+    const oRefresh=refreshLooks;refreshLooks=function(){oRefresh();draw();};
+    draw();
+  })();
+
+  // ----- 驿站：本地留言墙 / 旅人统计 -----
+  (function(){
+    const home=$('#communityHome');if(!home)return;
+    const card=vCard('驿站留言墙（仅本机）');const body=vEl('div');card.append(body);home.append(card);
+    const draw=()=>{body.innerHTML='';
+      const msgs=data.personas.reduce((a,p)=>a+(p.chat||[]).length,0);
+      body.append(vEl('div','v26-statline','旅人足迹：'+data.personas.length+' 位角色 · '+msgs+' 条来信 · '+data.catches.length+' 件锦鲤收获 · '+data.memories.length+' 条记忆'));
+      const row=vEl('div','v26-row');
+      const input=document.createElement('input');input.type='text';input.placeholder='在驿站留一句话…';input.className='v26-search';input.maxLength=120;
+      const post=vBtn('留言',()=>{const txt=input.value.trim();if(!txt)return;
+        V.posts.unshift({id:'post'+Date.now(),text:txt,likes:0,time:Date.now(),
+          nick:data.community.nickname||data.community.username||'旅人'});
+        V.posts=V.posts.slice(0,100);save();draw();});
+      input.addEventListener('keydown',e=>{if(e.key==='Enter')post.click();});
+      row.append(input,post);body.append(row);
+      if(!V.posts.length)body.append(vEl('div','v26-muted','留言墙还空着，写下第一句吧。'));
+      V.posts.slice(0,20).forEach(p=>{const r=vEl('div','v26-post');
+        r.append(vEl('div','',p.text),vEl('div','v26-muted',p.nick+' · '+vTime(p.time)));
+        const acts=vEl('div','v26-chips');
+        acts.append(vChip('♥ '+(p.likes||0),false,()=>{p.likes=(p.likes||0)+1;save();draw();}));
+        const del=vEl('button','v26-link','删除');del.type='button';
+        del.addEventListener('click',()=>{V.posts=V.posts.filter(x=>x!==p);save();draw();});
+        acts.append(del);r.append(acts);body.append(r);});};
+    const oRender=renderCommunity;renderCommunity=function(){oRender();draw();};
+    draw();
+  })();
+
   // Init
   resetFishDay();loadSettings();hydrateIcons();syncHome();renderCharacterList();renderChat();renderFish();renderAlbum();renderCalendar();showPage('home');
 })();

@@ -412,3 +412,51 @@ body .chat-compose textarea{border-radius:20px!important;padding:10px 14px!impor
 body .send-btn,body .round-action{flex:none!important}
 body img{max-width:100%!important}
 body *{min-width:0}
+
+/* ===== v26：图标双层修复 + 功能增强层 ===== */
+/* 根因：v25 的 body [data-icon] svg{display:block!important} 特异性 (0,1,2)
+   压过 app.css .app-glyph svg{display:none!important} (0,1,1)，SVG 叠在 PNG 上 */
+body #page-home .app-icon .app-glyph svg{display:none!important}
+.v26-card{background:#fff;border:1px solid #e4e5e9;border-radius:18px;padding:16px;margin:14px 0;box-sizing:border-box}
+.v26-card-t{font-size:15px;font-weight:600;color:#1f2120;margin-bottom:10px}
+.v26-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.v26-search{flex:1 1 160px;min-width:0;padding:10px 14px!important;border-radius:999px!important;font-size:13px}
+.v26-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.v26-chips .bind-chip{white-space:nowrap}
+.v26-statline{font-size:13px;color:#484a4f;line-height:1.7;margin-bottom:8px}
+.v26-sub{font-size:12px;color:#8a8d93;margin:12px 0 8px}
+.v26-muted{font-size:12px;color:#8a8d93;line-height:1.7}
+.v26-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid #f0f0f2;font-size:13px;color:#2b2d2c;min-width:0}
+.v26-row>span:first-child{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.v26-done{text-decoration:line-through;color:#b6b8bc}
+.v26-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#c8372d;color:#fff;font-size:10px;line-height:18px;text-align:center;box-sizing:border-box}
+.character-avatar{position:relative}
+.v26-row-time{flex:none;font-size:11px;color:#b6b8bc;align-self:flex-start;padding-top:14px}
+.v26-pin{flex:none;align-self:center;border:1px solid #e4e5e9;background:#fff;color:#8a8d93;border-radius:999px;padding:5px 10px;font-size:11px;white-space:nowrap}
+.v26-pin.on{background:#1f2120;color:#fff;border-color:#1f2120}
+.v26-minical{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.v26-calday{display:grid;place-items:center;min-height:30px;border-radius:10px;font-size:11px;color:#b6b8bc;background:#fafafb}
+.v26-calday.hit{background:#1f2120;color:#fff}
+.v26-calday.today{outline:1.5px solid #c8372d;outline-offset:-1.5px}
+.v26-month{grid-column:1/-1;font-size:13px;font-weight:600;color:#484a4f;padding:8px 2px 0}
+.album-card{position:relative}
+.v26-fav{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:1px solid #ededf0;background:rgba(255,255,255,.92);color:#b6b8bc;font-size:15px;line-height:1;display:grid;place-items:center;padding:0}
+.v26-fav.on{color:#c8372d}
+.v26-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.v26-tag{font-size:11px;color:#6f7278;border:1px solid #e4e5e9;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.v26-link{border:0;background:transparent;color:#484a4f;font-size:12px;padding:6px 4px;white-space:nowrap;text-align:left}
+.v26-wide{width:100%;margin-bottom:12px}
+.v26-stars{display:flex;gap:2px}
+.v26-star{border:0;background:transparent;font-size:22px;line-height:1;color:#d8d9dd;padding:2px}
+.v26-star.on{color:#e0a100}
+.v26-note{width:100%;min-height:64px;padding:11px 12px;font-size:13px;line-height:1.6;box-sizing:border-box}
+.v26-goal{margin-bottom:12px}
+.v26-goal .v26-row{border-top:0;padding:0 0 6px;justify-content:flex-start}
+.v26-track{height:8px;border-radius:999px;background:#f0f1f3;overflow:hidden}
+.v26-track i{display:block;height:100%;border-radius:999px;background:#484a4f;transition:width .3s}
+.v26-preview{display:flex;flex-direction:column;gap:8px;background:#fafafb;border:1px solid #f0f0f2;border-radius:16px;padding:14px;margin-bottom:10px}
+.v26-bubble{max-width:78%;padding:9px 14px;border-radius:18px;line-height:1.55;color:#1f2120}
+.v26-bubble.other{align-self:flex-start;background:#f0f1f3}
+.v26-bubble.me{align-self:flex-end;background:#ecebe6}
+.v26-post{border-top:1px solid #f0f0f2;padding:10px 0;font-size:13px;color:#2b2d2c;line-height:1.65}
+.v26-post .v26-chips{margin-top:6px}
