@@ -107,3 +107,57 @@ input,textarea,select{max-width:100%;box-sizing:border-box}
   .app-grid{gap:12px 4px}
   .ins-widget{padding:12px}
 }
+
+/* ===== v23 强迫症布局层：高优先级覆盖初始/已存 CSS ===== */
+/* 1 图标完整显示：防 background 简写把 size 重置为原图尺寸只露一角 */
+#page-home .app-icon .app-glyph{
+  width:min(62px,15.5vw)!important;height:min(62px,15.5vw)!important;aspect-ratio:1!important;
+  background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;
+  background-color:transparent!important;border:0!important;box-shadow:none!important;border-radius:16px!important;overflow:hidden!important}
+#page-home .app-icon{align-items:center!important;gap:6px!important;padding:2px 0!important;min-width:0!important}
+#page-home .app-label{font-size:11px!important;line-height:1.2!important;color:#484a4f!important;white-space:nowrap!important}
+/* 2 资料卡纵向堆叠 */
+body .acct-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding:16px!important}
+body .acct-card .avatar-edit{align-self:center!important;margin:2px auto 4px!important}
+body .acct-card .field{width:100%!important;min-width:0!important;margin:0!important}
+body .acct-card .field label{display:block!important;font-size:12px!important;color:#6f7278!important;margin:0 0 6px!important}
+body .acct-card .field input,body .acct-card .field textarea{width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:11px 12px!important;font-size:14px!important;line-height:1.45!important;border:1px solid #e4e5e9!important;border-radius:12px!important;background:#fff!important}
+body .acct-card .status-line{display:flex!important;flex-direction:column!important;gap:10px!important;font-size:12px!important;line-height:1.6!important;color:#8a8d93!important}
+body .acct-card .status-line .mini-btn{align-self:flex-end!important}
+/* 3 聊天顶栏与气泡 */
+#page-chat .chat-head{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;align-items:center!important;gap:8px!important;padding:calc(10px + var(--pad-t)) 12px 12px!important;background:#fff!important;border-bottom:1px solid #ededf0!important}
+#page-chat .chat-center{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-width:0!important}
+#page-chat .chat-head .avatar{width:34px!important;height:34px!important;flex:none!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#e9eaee!important;color:#111214!important;font-size:14px!important;overflow:hidden!important}
+#page-chat .chat-person{min-width:0!important}
+#page-chat .chat-person b{display:block!important;padding:0!important;background:transparent!important;border:0!important;color:#111214!important;font-size:15px!important;font-weight:600!important;letter-spacing:0!important;line-height:1.3!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#page-chat .chat-back,#page-chat .round-action{width:36px!important;height:36px!important;justify-self:center!important;display:grid!important;place-items:center!important;border-radius:50%!important;color:#111214!important}
+#page-chat .message .bubble{clip-path:none!important;transform:none!important;border-radius:18px!important;padding:9px 14px!important;font-size:14px!important;line-height:1.6!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+#page-chat .message:not(.user) .bubble{background:#f0f1f3!important;color:#1f2120!important;border:0!important}
+#page-chat .message.user .bubble{background:#ecebe6!important;color:#1f2120!important;border:0!important}
+#page-chat .message .bubble::before,#page-chat .message .bubble::after{display:none!important;content:none!important}
+/* 4 胶囊/chip/按钮统一裹住文字 */
+body .seg-row{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin:10px 0 14px!important}
+body .seg-row .seg,body .pill-tab,body .bind-chip,body .chip,body .collection-chip,body .mini-btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  padding:8px 16px!important;font-size:13px!important;line-height:1.2!important;white-space:nowrap!important;
+  border-radius:999px!important;border:1px solid #e4e5e9!important;background:#fff!important;color:#2b2d2c!important;box-sizing:border-box!important;min-height:34px!important}
+body .seg-row .seg.on,body .pill-tab.on,body .bind-chip.on{background:#171818!important;color:#fff!important;border-color:#171818!important}
+body button{max-width:100%}
+body .primary-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:12px 20px!important;font-size:14px!important;line-height:1.25!important;border-radius:14px!important;white-space:nowrap!important}
+/* 5 全站规整：白卡细边、无莫名色块、横排防挤、字号克制 */
+body .drawer-list,body .verify-who,body .acct-card{background:#fff!important;border:1px solid #e4e5e9!important;border-radius:18px!important;box-shadow:0 2px 10px rgba(0,0,0,.025)!important}
+body .drawer-row{display:flex!important;align-items:center!important;gap:12px!important;padding:13px 14px!important;min-width:0!important;text-align:left!important}
+body .hero-meta{flex:1 1 auto!important;min-width:0!important}
+body .hero-meta b{font-size:14px!important;line-height:1.35!important}
+body .hero-meta small{font-size:12px!important;line-height:1.45!important;color:#8a8d93!important}
+body .toggle-line{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:13px 14px!important;font-size:13px!important;line-height:1.5!important;background:#fff!important;border:1px solid #e4e5e9!important;border-radius:16px!important}
+body .field input,body .field textarea,body .field select{width:100%!important;min-width:0!important;box-sizing:border-box!important;font-size:14px!important;line-height:1.5!important}
+body .mask-row,body .chip-wrap,body .album-tabs,body .em-cats,body .log-filter{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+body .mask-row>*,body .field-row>*{min-width:0!important}
+body .set-label{font-size:11px!important;letter-spacing:.12em!important;color:#989a9f!important;margin:18px 2px 10px!important}
+body .page-title h1{font-size:19px!important;line-height:1.3!important}
+body .note-box{font-size:12px!important;line-height:1.7!important;border-radius:14px!important;padding:12px 14px!important}
+body .set-footer{display:flex!important;align-items:center!important;gap:12px!important;padding:12px 16px calc(12px + var(--pad-b))!important;background:#fff!important;border-top:1px solid #ededf0!important}
+body .set-footer .primary-btn{flex:1 1 auto!important;min-width:0!important}
+body .ins-widget{background:#fff!important;color:#111214!important;border:1px solid #e4e5e9!important;border-radius:18px!important;padding:14px!important;gap:6px!important;min-height:96px!important;text-align:left!important}
+body .character-main{background:transparent!important;border:0!important}
