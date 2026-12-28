@@ -558,3 +558,59 @@ body #page-home .app-icon .app-glyph svg{display:none!important}
 .v28-dim.deep{opacity:1;transition:opacity 20s ease}
 .v28-dim-txt{color:rgba(255,255,255,.55);font-size:13px;letter-spacing:.2em}
 .v28-host .field label:empty{display:none}
+
+/* ===== v29 通体检查层 =====
+   根因备忘：①社区旧元素 hidden 没生效——.community-profile/.cm-stats 等
+   作者样式 display:flex 盖过 UA 的 [hidden]{display:none}，旧主页一直显示、
+   新信息流被挤到底部。已从 index.html 彻底删旧 DOM，本层再加全局
+   [hidden] 兜底防同类回归。②验证页 link-btn 无 nowrap 且被 flex 挤窄
+   → 一字一行竖排。③日历小按钮字号 11/内边距小/撕去昨日黑底，与摇锦鲤不一致。 */
+/* 1 hidden 永远隐藏（全站防旧元素残留） */
+body [hidden]{display:none!important}
+/* 2 按钮/胶囊永不竖排、永不被 flex 挤窄：最小宽=文字宽，挤不下就换行 */
+body button{writing-mode:horizontal-tb!important}
+body .mini-btn,body .primary-btn,body .link-btn,body .bind-chip,body .pill-tab,
+body .collection-chip,body .seg,body .use-pill,body .item-del,body .v26-pin,body .v26-link,
+body .cm27-post-btn,body .cm27-import,body .cm27-file,body .fish-entry,
+body .edit-almanac,body .tear-yesterday-trigger{
+  white-space:nowrap!important;word-break:keep-all!important;min-width:max-content}
+body .mask-row,body .v26-bar,body .v26-row,body .cm27-tabs,body .cm27-acts,body .v28-row{flex-wrap:wrap!important}
+body .link-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  font-size:13px!important;line-height:1.3!important;padding:10px 16px!important;color:#6f7278!important}
+/* 3 桌面日历三按钮统一：白底细边胶囊 13px（编辑今日内容/撕去昨日/今日摇锦鲤同款） */
+body .fish-entry,body .edit-almanac,body .tear-yesterday-trigger{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+  background:#fff!important;color:#2b2d2c!important;border:1px solid #e4e5e9!important;
+  border-radius:999px!important;padding:8px 16px!important;font-size:13px!important;
+  font-weight:500!important;line-height:1.25!important;min-height:36px!important;box-sizing:border-box!important}
+body .edit-almanac{margin:12px 8px 0 0!important}
+body .tear-yesterday-trigger{margin:12px 0 0!important}
+/* 4 验证页底部：上下两按钮整行，文字横排 */
+body .verify-footer{flex-direction:column!important;align-items:stretch!important;gap:10px!important}
+body .verify-footer .primary-btn{order:1;flex:none!important;width:100%!important}
+body .verify-footer .link-btn{order:2;flex:none!important;width:100%!important}
+/* 5 社区新页顺序与留白（旧 DOM 已删，只剩信息流/主页/发帖） */
+body #communityHome .cm27{margin-top:0!important}
+body .cm27-tabs{flex-wrap:wrap!important}
+body .cm27-post-btn{margin-left:auto!important}
+body .cm27-title{width:100%!important;box-sizing:border-box!important}
+/* 6 同类扫描兜底：灰条/灰块、贴边、字号、溢出 */
+body .cm-shortcuts button,body .community-card{background:#fff!important;border:1px solid #e4e5e9!important;
+  border-radius:16px!important;color:#2b2d2c!important;padding:14px!important;font-size:13px!important;
+  white-space:normal!important;text-align:left!important;width:100%!important;box-sizing:border-box!important}
+body .almanac-grid{background:#fafafb!important}
+body .v28-moodnote{width:100%!important;box-sizing:border-box!important;background:#fff!important;
+  border:1px solid #e4e5e9!important;border-radius:12px!important;padding:11px 12px!important;
+  font-size:14px!important;line-height:1.6!important;color:#2b2d2c!important;resize:vertical!important}
+body .modal{max-height:calc(100dvh - 48px)!important;overflow-y:auto!important;box-sizing:border-box!important}
+body .modal .primary-btn{width:100%!important}
+body .modal .mask-row .primary-btn,body .modal .mask-row .mini-btn{width:auto!important}
+body .toast{max-width:calc(100vw - 48px)!important;box-sizing:border-box!important;text-align:center!important;
+  font-size:13px!important;line-height:1.5!important;padding:10px 18px!important;border-radius:999px!important}
+body .page-title h1{font-size:19px!important}
+body .set-label .mini-btn{min-height:32px!important;padding:6px 14px!important;font-size:12px!important}
+body input,body select,body textarea{max-width:100%!important}
+body .field-row{display:flex!important;gap:10px!important;flex-wrap:wrap!important}
+body .field-row>.field{flex:1 1 140px!important;min-width:0!important}
+/* 内联 flex 行（如角色编辑导出/备份/删除四按钮）允许换行，不挤压 */
+body div[style*="display:flex"]{flex-wrap:wrap!important}

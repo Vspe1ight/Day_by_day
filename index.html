@@ -12,11 +12,11 @@
 <link rel="icon" type="image/png" href="icon-192.png" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>候鸟来信 · 飞笺</title>
-<link rel=stylesheet href="app.css?v=28">
+<link rel=stylesheet href="app.css?v=29">
 
 
-<link rel=stylesheet href="splash.css?v=28">
-<link rel=stylesheet href="screen.css?v=28">
+<link rel=stylesheet href="splash.css?v=29">
+<link rel=stylesheet href="screen.css?v=29">
 </head>
 <body>
 <div id="splash" hidden><div class="sp-root">
@@ -103,7 +103,7 @@
   </main>
 
   </div><button id="splashSkip" type="button" aria-label="跳过开屏动画">跳过 ›</button></div>
-<script src="splash.js?v=28"></script>
+<script src="splash.js?v=29"></script>
 
 <div class="app">
   <header class="topbar">
@@ -764,15 +764,7 @@
       <button class="primary-btn" id="cmLogin" type="button">进入社区</button>
       <div class="note-box">头像会使用你当前的面具头像。真正的账号、密码和云端同步需要后端支持，目前资料只保存在这台设备上，上线后再接入登录。</div>
     </div>
-    <div id="communityHome" hidden>
-      <div class="community-profile"><span class="hero-avatar big" id="cmAvatar">我</span><b id="cmNick"></b><span class="wear-title" id="cmTitle"></span><small id="cmUser"></small></div>
-      <div class="cm-bio" id="cmBio">个人简介 · 之后再开放编辑</div>
-      <button type="button" class="mini-btn cm-edit" id="cmEditBio">编辑简介</button>
-      <div class="cm-stats" aria-label="本机创作统计"><div><b id="cmCharCount">0</b><span>角色</span></div><div><b id="cmPresetCount">0</b><span>预设</span></div><div><b id="cmMemoryCount">0</b><span>记忆</span></div></div>
-      <section class="cm-workspace"><div class="set-label">MY JOURNEY · 我的旅途</div><p>把一路收集的灵感，整理成自己的小小世界。</p><div class="cm-shortcuts"><button type="button" id="cmPresets">预设词库 <span>整理对话风格 →</span></button><button type="button" id="cmMemories">记忆手札 <span>回看相处片段 →</span></button></div></section>
-      <section class="cm-service"><b>驿站，还在准备相逢</b><p>未来在这里分享角色与故事。目前未连接社区服务，没有公开动态；资料和创作仅保存在当前浏览器中，请记得备份。</p></section>
-      <div style="text-align:center;margin-top:16px"><button type="button" class="mini-btn danger" id="cmLogout">退出社区</button></div>
-    </div>
+    <div id="communityHome" hidden></div>
   </div>
 </section>
 
@@ -1048,8 +1040,8 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="prompts.js?v=28"></script>
-<script src="app.js?v=28"></script>
+<script src="prompts.js?v=29"></script>
+<script src="app.js?v=29"></script>
 <script>
 (function(){
   var btn = document.getElementById('checkUpdateBtn');

@@ -481,20 +481,14 @@
   function renderCommunity(){
     const c=data.community,home=$('#communityHome');home.hidden=!c.on;$('#communityLogin').hidden=c.on;
     home.classList.toggle('community-home-active',c.on);
-    $('#cmCharCount').textContent=data.personas.length;$('#cmPresetCount').textContent=data.presets.length;$('#cmMemoryCount').textContent=data.memories.length;
-    if(c.on){setAvatarEl($('#cmAvatar'),curUser(),maskInitial({name:c.nickname||c.username}));$('#cmNick').textContent=c.nickname||c.username;$('#cmUser').textContent='@'+c.username;$('#cmBio').textContent=c.bio||data.equip.sign||'还没有写简介，先让这里留一片空白。';$('#cmTitle').textContent=data.equip.title||'';applyFrame($('#cmAvatar'),data.equip.frame);}
-    else{$('#cmUsername').value=c.username||'';$('#cmNickname').value=c.nickname||(curUser().name||'').trim();}
+    if(!c.on){$('#cmUsername').value=c.username||'';$('#cmNickname').value=c.nickname||(curUser().name||'').trim();}
   }
-  $('#cmEditBio').addEventListener('click',()=>ask({title:'编辑个人简介',hint:'仅保存在当前浏览器，最多 120 字',value:data.community.bio||'',ok:'保存'},v=>{data.community.bio=v.slice(0,120);save();renderCommunity();renderCommunityCard();}));
-  $('#cmPresets').addEventListener('click',()=>openScreen('presets'));
-  $('#cmMemories').addEventListener('click',()=>openScreen('memory'));
   $('#cmLogin').addEventListener('click',()=>{
     const u=$('#cmUsername').value.trim(),n=$('#cmNickname').value.trim();
     if(!/^[A-Za-z0-9_\u4e00-\u9fa5]{2,20}$/.test(u)){toast('用户名需为 2–20 位字母、数字、下划线或汉字');return;}
     if(!n){toast('请填写昵称');return;}
     data.community={...data.community,on:true,username:u,nickname:n};save();renderCommunity();toast('欢迎来到社区');
   });
-  $('#cmLogout').addEventListener('click',()=>{if(!confirm('退出社区？本机保存的社区资料会保留。'))return;data.community.on=false;save();renderCommunity();});
 
   // ===== API profiles =====
   function profKeyName(id){return id==='default'?'migratory_api_key':'migratory_apik_'+id;}
@@ -2707,7 +2701,7 @@
 
 
   // ----- screen fit (top / bottom bars) -----
-  const DBD_VERSION='2026-12-22 · build 28';window.DBD_VERSION=DBD_VERSION;
+  const DBD_VERSION='2026-12-22 · build 29';window.DBD_VERSION=DBD_VERSION;
   const FIT_PRESETS=[['自动（推荐）',null],['iPhone 灵动岛',{top:59,bottom:16,bar:58}],['iPhone 刘海',{top:47,bottom:16,bar:58}],['安卓挖孔屏',{top:30,bottom:10,bar:58}],['无刘海 / 平板 / 电脑',{top:0,bottom:6,bar:58}]];
   function fitCfg(){if(!data.screen||typeof data.screen!=='object')data.screen={mode:'auto',top:0,bottom:8,bar:58};return data.screen;}
   function applyScreen(){
@@ -3234,7 +3228,7 @@
       );
     }
     // 隐藏旧驿站页内容，换上新社区
-    [...home.children].forEach(el=>{el.hidden=true;});
+    [...home.children].forEach(el=>el.remove());
     const app=vEl('div','cm27');home.append(app);
     let view='feed',filter='全部',detailId=null,profileTab='posts';
     const draft={cat:'',title:'',body:'',original:false,origText:'本帖内容为作者原创，欢迎导入使用，转载请注明出处。',images:[],files:[],attach:null,appName:'',appDesc:'',appCode:''};
