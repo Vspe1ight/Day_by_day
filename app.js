@@ -2704,12 +2704,12 @@
 
 
   // ----- screen fit (top / bottom bars) -----
-  const DBD_VERSION='2026-12-22 · build 16';window.DBD_VERSION=DBD_VERSION;
+  const DBD_VERSION='2026-12-22 · build 17';window.DBD_VERSION=DBD_VERSION;
   const FIT_PRESETS=[['自动（推荐）',null],['iPhone 灵动岛',{top:59,bottom:16,bar:58}],['iPhone 刘海',{top:47,bottom:16,bar:58}],['安卓挖孔屏',{top:30,bottom:10,bar:58}],['无刘海 / 平板 / 电脑',{top:0,bottom:6,bar:58}]];
   function fitCfg(){if(!data.screen||typeof data.screen!=='object')data.screen={mode:'auto',top:0,bottom:8,bar:58};return data.screen;}
   function applyScreen(){
     const s=data.screen,r=document.documentElement.style;if(!s)return;
-    if(s.mode==='custom'){r.setProperty('--sat',s.top+'px');r.setProperty('--dock-pad',s.bottom+'px');}else{r.removeProperty('--sat');r.removeProperty('--dock-pad');}
+    if(s.mode==='custom'){r.setProperty('--sat','max('+s.top+'px, env(safe-area-inset-top,0px))');r.setProperty('--dock-pad','max('+s.bottom+'px, env(safe-area-inset-bottom,0px))');}else{r.removeProperty('--sat');r.removeProperty('--dock-pad');}
     r.setProperty('--dbd-dock',(s.dock||58)+'px');
     if(s.bar&&s.bar!==58)r.setProperty('--bar-h',s.bar+'px');else r.removeProperty('--bar-h');
   }
