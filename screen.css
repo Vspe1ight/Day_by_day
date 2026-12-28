@@ -273,3 +273,142 @@ body .page-title .subtle,body #characterCount{flex:none!important;white-space:no
 #page-chat[data-chat-style="wechat"] .message.err .bubble{background:#fff!important;color:#8a3a33!important}
 #page-chat .message .bubble.media{padding:4px!important;background:transparent!important}
 #page-chat .chat-img,#page-chat .chat-sticker{border-radius:14px!important;max-width:220px!important;display:block!important}
+
+/* ===== v25 全站强迫症扫描层 =====
+   根因备忘：①已存初始 list CSS 里 #page-chatlist{padding:0!important} 注入在
+   screen.css 之后，同为 !important 时后者胜 → v24 body .page 没盖住。
+   本层用 body .app #page-chatlist.page 高特异性 + app.js 清洗双保险。
+   ②SVG 图标只有路径、没设 fill/stroke，默认填充成黑块 → app.js hydrateIcons
+   统一加 fill=none stroke=currentColor 1.5；本层再兜底尺寸/颜色。 */
+/* 1 全页面左右留白 ≥18px（最高优先级，含名册/设置/桌面/弹窗/聊天） */
+body .app .page:not(#page-home):not(#page-chat),
+body .app #page-chatlist.page{
+  padding-left:max(20px,var(--safe-l))!important;padding-right:max(20px,var(--safe-r))!important;
+  padding-top:14px!important;box-sizing:border-box!important}
+body .settings-screen .set-scroll{
+  padding-left:max(20px,var(--safe-l))!important;padding-right:max(20px,var(--safe-r))!important;
+  padding-top:18px!important;box-sizing:border-box!important}
+body .home-screen{padding-left:max(20px,var(--safe-l))!important;padding-right:max(20px,var(--safe-r))!important;box-sizing:border-box!important}
+body .modal-backdrop{padding-left:max(18px,var(--safe-l))!important;padding-right:max(18px,var(--safe-r))!important;box-sizing:border-box!important}
+body .modal{padding:20px!important;box-sizing:border-box!important}
+@media (max-width:360px){
+  body .app .page:not(#page-home):not(#page-chat),body .settings-screen .set-scroll,body .home-screen{
+    padding-left:max(18px,var(--safe-l))!important;padding-right:max(18px,var(--safe-r))!important}
+}
+/* 设置页顶部：顶栏不遮内容、首元素不贴顶栏 */
+body .settings-screen .topbar{flex:none!important;position:relative!important;z-index:5!important}
+body .settings-screen .set-scroll>:first-child{margin-top:0!important}
+body .settings-screen .set-label:first-child{margin-top:2px!important}
+body .seg-row{margin-top:0!important}
+/* 名册卡片：白卡细边、内部留白、··· 居中不突出 */
+body #page-chatlist .character-row{display:flex!important;align-items:center!important;gap:6px!important;
+  background:#fff!important;border:1px solid #e4e5e9!important;border-radius:18px!important;
+  padding:12px 10px 12px 14px!important;margin:0 0 10px!important;box-sizing:border-box!important;min-width:0!important}
+body #page-chatlist .character-main{flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:12px!important;background:transparent!important;border:0!important;padding:0!important;text-align:left!important}
+body #page-chatlist .character-more{flex:none!important;width:32px!important;height:32px!important;min-width:32px!important;
+  display:grid!important;place-items:center!important;padding:0!important;border-radius:50%!important;
+  border:1px solid #ededf0!important;background:#fff!important;color:#989a9f!important;font-size:14px!important;line-height:1!important}
+body #page-chatlist .list-actions{margin-top:14px!important}
+body #page-chatlist .hint,body #page-chatlist .subtle{padding:0 2px!important;box-sizing:border-box!important}
+/* 2 灰胶囊/灰块清零：说明改无底小字或白卡，select 白底细边自适应 */
+body .note-box{background:transparent!important;border:0!important;box-shadow:none!important;
+  color:#8a8d93!important;font-size:12px!important;line-height:1.75!important;
+  padding:10px 2px 2px!important;margin:12px 0 4px!important;border-radius:0!important}
+body select,body .field select,body select.field{
+  -webkit-appearance:none!important;appearance:none!important;
+  background-color:#fff!important;color:#2b2d2c!important;
+  border:1px solid #e4e5e9!important;border-radius:12px!important;
+  padding:11px 34px 11px 14px!important;font-size:14px!important;line-height:1.4!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23989a9f' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:right 13px center!important;
+  box-sizing:border-box!important;max-width:100%!important}
+body .field select,body select.field{width:100%!important}
+body .co-head{display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:8px!important;margin:0 0 12px!important;flex-wrap:wrap!important}
+body .co-head select{flex:0 1 auto!important;width:auto!important;min-width:96px!important;max-width:60%!important;padding:8px 32px 8px 12px!important;border-radius:999px!important}
+body .co-head span{flex:none!important;font-size:13px!important;color:#484a4f!important}
+body .date-chip,body .day-divider{background:transparent!important;color:#a8abb0!important;border:0!important;
+  font-size:11px!important;padding:2px 6px!important;letter-spacing:.04em!important}
+#page-chat[data-chat-style="wechat"] .day-divider{background:transparent!important;color:#9a9a9a!important}
+body .seg{background:transparent!important;padding:0!important}
+body .almanac-grid{background:#fafafb!important;border:1px solid #f0f0f2!important}
+body .hero-avatar,body .character-avatar,body .persona-note-avatar,body .bubble-avatar,
+body .ward-ph,body .reward-art{background:#f4f4f6!important;border:1px solid #ededf0!important;color:#6f7278!important}
+body .empty-line,body .empty,body .em-empty{background:#fff!important;border:1px dashed #e0e1e5!important;color:#989a9f!important}
+body .week-bars .bar{background:#c9ccd1!important;opacity:1!important}
+body .cal-day.today{background:#2b2d2c!important}
+/* 输入框统一白底细边（防 iOS 灰底） */
+body input[type=text],body input[type=number],body input[type=url],body input:not([type]),
+body textarea,body .css-editor{-webkit-appearance:none!important;appearance:none!important;
+  background-color:#fff!important;border:1px solid #e4e5e9!important;border-radius:12px!important;
+  color:#2b2d2c!important;box-sizing:border-box!important}
+body .css-editor{font-size:12px!important;line-height:1.65!important;padding:12px!important;width:100%!important}
+/* 3 图标细线化兜底 + dock/more-sheet/drawer 统一 */
+body [data-icon] svg,body .dock-symbol svg,body .more-ico svg,body .drawer-ico svg,body .ico svg{
+  fill:none!important;stroke:currentColor!important;stroke-width:1.5!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;display:block!important}
+body .calendar-dock{background:rgba(255,255,255,.92)!important;border:1px solid #e4e5e9!important;
+  border-radius:24px!important;padding:8px 6px!important;box-shadow:0 8px 24px rgba(0,0,0,.05)!important}
+body .dock-item{display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;
+  background:transparent!important;border:0!important;color:#484a4f!important;padding:4px 0!important;min-width:0!important}
+body .dock-symbol{width:22px!important;height:22px!important;color:#484a4f!important;display:grid!important;place-items:center!important}
+body .dock-symbol svg{width:22px!important;height:22px!important}
+body .dock-item span,body .dock-label{font-size:10px!important;color:#8a8d93!important;line-height:1.2!important;white-space:nowrap!important}
+body .more-sheet{background:#fff!important;border-top:1px solid #ededf0!important;border-radius:22px 22px 0 0!important;
+  padding:16px 20px calc(16px + var(--pad-b))!important;box-sizing:border-box!important}
+body .more-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px 8px!important}
+body .more-grid button{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;
+  background:transparent!important;border:0!important;color:#484a4f!important;font-size:11px!important;padding:2px 0!important;min-width:0!important}
+body .more-ico{width:52px!important;height:52px!important;border-radius:50%!important;background:#fff!important;
+  border:1px solid #e4e5e9!important;display:grid!important;place-items:center!important;color:#484a4f!important;box-sizing:border-box!important}
+body .more-ico svg{width:22px!important;height:22px!important}
+body .more-grid i{font-style:normal!important;font-size:9px!important;color:#b6b8bc!important;background:transparent!important;padding:0!important}
+body .drawer-ico{width:22px!important;height:22px!important;color:#6f7278!important;display:grid!important;place-items:center!important}
+body .drawer-ico svg{width:22px!important;height:22px!important}
+body .ico{width:20px!important;height:20px!important;color:#484a4f!important}
+body .ico svg{width:20px!important;height:20px!important}
+/* 桌面留言卡 ··· 对齐 */
+body .persona-note{display:flex!important;align-items:center!important;gap:12px!important;padding:14px!important;box-sizing:border-box!important;min-width:0!important}
+body .persona-note-content{flex:1 1 auto!important;min-width:0!important}
+body .persona-note-edit{flex:none!important;width:32px!important;height:32px!important;min-width:32px!important;
+  display:grid!important;place-items:center!important;padding:0!important;border-radius:50%!important;
+  border:1px solid #ededf0!important;background:#fff!important;color:#989a9f!important;font-size:14px!important;line-height:1!important;margin:0!important}
+/* 4 和鸣 audio / 对影 video / 古琴标题 */
+body .media-box{background:#fff!important;border:1px solid #e4e5e9!important;border-radius:18px!important;
+  padding:12px!important;box-sizing:border-box!important;overflow:hidden!important}
+body .media-box audio{width:100%!important;height:42px!important;display:block!important;
+  border-radius:999px!important;background:#fafafb!important;accent-color:#484a4f!important}
+body .media-box video{width:100%!important;aspect-ratio:16/9!important;height:auto!important;display:block!important;
+  border-radius:12px!important;background:#111214!important;object-fit:contain!important}
+body .qin-stage{border-radius:20px!important;overflow:hidden!important}
+body .qin-caption{padding:14px 16px 16px!important;box-sizing:border-box!important}
+body .qin-caption b{font-size:17px!important;line-height:1.4!important}
+body .co-chat{background:#fff!important;border:1px solid #e4e5e9!important;border-radius:18px!important;
+  padding:14px!important;margin-top:14px!important;box-sizing:border-box!important}
+body .co-log{min-height:0!important}
+body .co-msg{background:#fafafb!important;border:1px solid #f0f0f2!important;border-radius:14px!important;padding:10px 12px!important}
+body .co-input{display:flex!important;gap:8px!important;align-items:center!important;margin-top:10px!important}
+body .co-input input{flex:1 1 auto!important;min-width:0!important;padding:11px 14px!important;border-radius:999px!important}
+body .co-input button{flex:none!important;min-height:40px!important;padding:10px 18px!important;border-radius:999px!important}
+/* 5 全站扫描兜底：按钮高度/字号/对齐/溢出 */
+body .mini-btn,body .primary-btn{min-height:40px!important;box-sizing:border-box!important}
+body .mask-row .mini-btn{padding:11px 14px!important}
+body .field label{font-size:12px!important;color:#8a8d93!important;margin:0 0 6px!important;display:block!important}
+body .field{margin-bottom:14px!important;min-width:0!important}
+body .drawer-row{min-height:56px!important;box-sizing:border-box!important}
+body .toggle-line{min-height:52px!important;box-sizing:border-box!important;margin-bottom:12px!important}
+body .store-card,body .lock-card,body .verify-card{background:#fff!important;border:1px solid #e4e5e9!important;border-radius:18px!important;padding:16px!important;box-sizing:border-box!important}
+body .stat-box{background:#fff!important;border:1px solid #e4e5e9!important;border-radius:16px!important;padding:14px 8px!important;box-sizing:border-box!important;min-width:0!important}
+body .album-grid,body .ward-grid,body .em-grid{gap:10px!important}
+body .calendar-grid{gap:4px!important}
+body .cal-day{min-height:40px!important;display:grid!important;place-items:center!important;border-radius:12px!important;box-sizing:border-box!important}
+body .task-row,body .mem-item,body .wb-item,body .preset-item,body .mask-item{
+  background:#fff!important;border:1px solid #e4e5e9!important;border-radius:16px!important;
+  padding:12px 14px!important;margin-bottom:10px!important;box-sizing:border-box!important;min-width:0!important}
+body .reader-page{background:#fff!important;border:1px solid #e4e5e9!important;border-radius:18px!important;
+  padding:20px 18px!important;line-height:1.9!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+body .chat-compose{background:#fff!important;border-top:1px solid #ededf0!important}
+body .chat-compose textarea{border-radius:20px!important;padding:10px 14px!important}
+body .send-btn,body .round-action{flex:none!important}
+body img{max-width:100%!important}
+body *{min-width:0}

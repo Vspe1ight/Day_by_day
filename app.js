@@ -100,7 +100,7 @@
     chat:'<path d="M5 5.500h14a2 2 0 012 2V15a2 2 0 01-2 2h-7l-4.500 3.500V17H5a2 2 0 01-2-2V7.500a2 2 0 012-2z"/>',
     trash:'<path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12h8.400L17 7M10.500 11v5M13.500 11v5"/>'
   };
-  function hydrateIcons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{if(el.dataset.done===el.dataset.icon)return;el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[el.dataset.icon]||'')+'</svg>';el.dataset.done=el.dataset.icon;});}
+  function hydrateIcons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{if(el.dataset.done===el.dataset.icon)return;el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[el.dataset.icon]||'')+'</svg>';el.dataset.done=el.dataset.icon;});}
   function personaAvatar(el,p){el.innerHTML='';if(p&&p.avatar){const img=document.createElement('img');img.src=p.avatar;img.alt='';el.append(img);}else el.textContent=((p&&p.name)||'角').trim().slice(0,1)||'角';}
   async function readTextFile(f){const buf=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(buf).replace(/^\uFEFF/,'');}catch{try{return new TextDecoder('gb18030').decode(buf);}catch{return new TextDecoder('utf-8').decode(buf);}}}
 
@@ -2080,7 +2080,7 @@
 /* 来信档案整页 */
 #page-chatlist{
   color:#191a1a!important;   /* 文字颜色 */
-  padding:0px 0px 12px 0px!important;   /* 内边距 */
+  padding:14px 20px 28px 20px!important;   /* 内边距 */
   font-size:16px!important;   /* 字号 */
 }
 
@@ -2276,7 +2276,7 @@
   function applyCustomCss(){
     let el=document.getElementById('customCssStyle');if(!el){el=document.createElement('style');el.id='customCssStyle';}
     const safe=/[?&]safe\b/.test(location.search),d=data.customCss;
-    let cssText=(d.on&&!safe)?(d.desktop+'\n'+d.chat+'\n'+d.list):'';cssText=cssText.replace(/background:(#[0-9a-fA-F]{3,8})!important/g,'background-color:$1!important').replace(/--pill-text:#f3eddc/g,'--pill-text:#111214').replace(/--pill-bg:rgba\(255,255,255,\.14\)/g,'--pill-bg:#f0f1f3').replace(/--pill-line:rgba\(255,255,255,\.28\)/g,'--pill-line:#e4e5e9');el.textContent=cssText;document.head.append(el);{const pe=document.getElementById('personaThemeStyle');if(pe)document.head.append(pe);}
+    let cssText=(d.on&&!safe)?(d.desktop+'\n'+d.chat+'\n'+d.list):'';cssText=cssText.replace(/background:(#[0-9a-fA-F]{3,8})!important/g,'background-color:$1!important').replace(/--pill-text:#f3eddc/g,'--pill-text:#111214').replace(/--pill-bg:rgba\(255,255,255,\.14\)/g,'--pill-bg:#f0f1f3').replace(/--pill-line:rgba\(255,255,255,\.28\)/g,'--pill-line:#e4e5e9').replace(/#page-chatlist\{[^}]*padding:0[^}]*\}/g,'#page-chatlist{padding:14px 20px 28px!important}').replace(/\.page\{[^}]*padding:(?:0|0px)[^}]*\}/g,'');el.textContent=cssText;document.head.append(el);{const pe=document.getElementById('personaThemeStyle');if(pe)document.head.append(pe);}
   }
   $('#cssOn').addEventListener('change',()=>{data.customCss.on=$('#cssOn').checked;applyCustomCss();save();});
   ['desktop','chat','list'].forEach(bindCssArea);
@@ -2707,7 +2707,7 @@
 
 
   // ----- screen fit (top / bottom bars) -----
-  const DBD_VERSION='2026-12-22 · build 24';window.DBD_VERSION=DBD_VERSION;
+  const DBD_VERSION='2026-12-22 · build 25';window.DBD_VERSION=DBD_VERSION;
   const FIT_PRESETS=[['自动（推荐）',null],['iPhone 灵动岛',{top:59,bottom:16,bar:58}],['iPhone 刘海',{top:47,bottom:16,bar:58}],['安卓挖孔屏',{top:30,bottom:10,bar:58}],['无刘海 / 平板 / 电脑',{top:0,bottom:6,bar:58}]];
   function fitCfg(){if(!data.screen||typeof data.screen!=='object')data.screen={mode:'auto',top:0,bottom:8,bar:58};return data.screen;}
   function applyScreen(){
