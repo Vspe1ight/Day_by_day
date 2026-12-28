@@ -1,19 +1,19 @@
 /* =====================================================================
-   DAY BY DAY · 韩系 INS 软萌 3D 膨化白灰 + 极简冷灰顶栏 (V2.4)
+   DAY BY DAY · 韩系 INS 极简冷灰 + 悬浮居中底栏 (V2.5)
    ===================================================================== */
 :root {
-  --bg: #ffffff;
+  --bg: #f3f4f6;
   --surface: #ffffff;
-  --surface-2: #f7f7f8;
-  --glass: rgba(255, 255, 255, 0.88);
+  --surface-2: #e9eaee;
+  --glass: rgba(255, 255, 255, 0.86);
   --ink: #111214;
   --ink-2: #484a4f;
   --muted: #989a9f;
-  --line: #ebebee;
-  --line-soft: #f3f3f6;
+  --line: #e4e5e9;
+  --line-soft: #ededf0;
   --accent: #111214;
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.025);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.06);
   --radius: 16px;
   --radius-sm: 12px;
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -70,3 +70,39 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   overflow: hidden;
   padding-bottom: var(--dock-pad, 0px);
 }
+
+/* 居中悬浮胶囊底栏，不占满左右、不遮盖内容 */
+.calendar-dock {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  width: fit-content;
+  min-width: 248px;
+  max-width: calc(100% - 32px);
+  margin: 10px auto 4px;
+  padding: 6px 14px;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+.dock-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  min-height: 40px;
+  padding: 2px 8px;
+  transition: transform 0.22s var(--spring-bounce), opacity 0.2s;
+}
+.dock-item:active { transform: scale(0.88); opacity: 0.65; }
+.dock-symbol { width: 18px; height: 18px; display: block; color: var(--ink); }
+.dock-item small { font-size: 9px; letter-spacing: 0.04em; color: var(--muted); }
