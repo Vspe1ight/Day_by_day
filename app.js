@@ -2707,7 +2707,7 @@
 
 
   // ----- screen fit (top / bottom bars) -----
-  const DBD_VERSION='2026-12-22 · build 27';window.DBD_VERSION=DBD_VERSION;
+  const DBD_VERSION='2026-12-22 · build 28';window.DBD_VERSION=DBD_VERSION;
   const FIT_PRESETS=[['自动（推荐）',null],['iPhone 灵动岛',{top:59,bottom:16,bar:58}],['iPhone 刘海',{top:47,bottom:16,bar:58}],['安卓挖孔屏',{top:30,bottom:10,bar:58}],['无刘海 / 平板 / 电脑',{top:0,bottom:6,bar:58}]];
   function fitCfg(){if(!data.screen||typeof data.screen!=='object')data.screen={mode:'auto',top:0,bottom:8,bar:58};return data.screen;}
   function applyScreen(){
@@ -3465,6 +3465,530 @@
     const oRender=renderCommunity;
     renderCommunity=function(){oRender();if(data.community.on)draw();};
     save();
+  })();
+
+  // =====================================================================
+  // v28 陪伴应用层：晨昏信箱 / 散步地图 / 纪念日 / 心情气象站 /
+  // 共创小屋 / 晚安电台 / 愿望清单 / 角色的日常（纯前端 data.v28）
+  // =====================================================================
+  (function(){
+  data.v28={letters:[],walks:[],walkCur:null,annis:[],moods:{},books:[],wishes:[],routines:{},feed:[],radio:{},...(data.v28||{})};
+  const W=data.v28;
+  ['letters','walks','annis','books','wishes','feed'].forEach(k=>{if(!Array.isArray(W[k]))W[k]=[];});
+  ['moods','routines','radio'].forEach(k=>{if(!W[k]||typeof W[k]!=='object')W[k]={};});
+  const rid28=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const esc=s=>String(s==null?'':s);
+  const todayKey=()=>dateKey(new Date());
+  const dayDiff=(a,b)=>Math.round((parseDate(a)-parseDate(b))/864e5);
+  const hm=t=>new Date(t).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+  const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+  async function aiText(p,instruct,fallback){
+    try{
+      const r=await llm([{role:'system',content:((p.prompt||'').trim()||('你是'+pname(p)+'。'))+'\n你正在陪用户使用 Day by Day 的陪伴功能。回复自然、具体、简短，不要客服腔，不要解释自己是 AI。'},
+        {role:'user',content:instruct}],{persona:p,kind:'companion',who:pname(p),maxTokens:600});
+      const t=(r.text||'').trim();return t||fallback;
+    }catch{return fallback;}
+  }
+  function stamp28(title,dest,sealText,done){
+    const ov=vEl('div','cm27-stamp-ov'),card=vEl('div','cm27-stamp-card');
+    card.append(vEl('div','cm27-stamp-sub','DAY BY DAY'),vEl('div','cm27-stamp-title',title),vEl('div','cm27-stamp-dest',dest));
+    const seal=vEl('div','cm27-seal',sealText||'已收进');card.append(seal);ov.append(card);document.body.append(ov);
+    requestAnimationFrame(()=>{seal.classList.add('landed');card.classList.add('shake');try{navigator.vibrate&&navigator.vibrate(30);}catch{}});
+    setTimeout(()=>{ov.classList.add('out');setTimeout(()=>{ov.remove();done&&done();},350);},900);
+  }
+  // 通用小组件
+  function whoChips(cur,onPick){
+    const row=vEl('div','v28-who');
+    data.personas.forEach(p=>row.append(vChip(pname(p),p.id===cur,()=>onPick(p.id))));
+    return row;
+  }
+  function field(label,el){const f=vEl('div','field');f.append(vEl('label','',label),el);return f;}
+  function inp(ph,val,type){const i=document.createElement('input');i.type=type||'text';i.placeholder=ph||'';if(val!=null)i.value=val;return i;}
+  function tarea(ph,val){const t=document.createElement('textarea');t.placeholder=ph||'';t.value=val||'';return t;}
+  function selOf(opts,val){const s=document.createElement('select');opts.forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;s.append(o);});if(val!=null)s.value=val;return s;}
+  function emptyNote(txt){return vEl('div','v28-empty',txt);}
+  function rowBtns(...btns){const r=vEl('div','v28-row');btns.forEach(b=>{b.classList.add('v28-flex1');r.append(b);});return r;}
+  const primary=(label,fn)=>{const b=vEl('button','primary-btn',label);b.type='button';b.addEventListener('click',fn);return b;};
+  const dangerBtn=(label,fn)=>{const b=vEl('button','mini-btn danger',label);b.type='button';b.addEventListener('click',fn);return b;};
+
+  // 建屏 + 桌面入口
+  const APPS=[
+    ['mailbox','晨昏信箱','晨 昏 信 箱',renderMailbox],
+    ['walk','散步地图','散 步 地 图',renderWalk],
+    ['anni','纪念日','纪 念 日',renderAnni],
+    ['moodwx','心情气象','心 情 气 象 站',renderMood],
+    ['cowrite','共创小屋','共 创 小 屋',renderCowrite],
+    ['radio','晚安电台','晚 安 电 台',renderRadio],
+    ['wish','愿望清单','愿 望 清 单',renderWish],
+    ['daily','角色日常','角 色 的 日 常',renderDaily],
+  ];
+  const hosts={};
+  APPS.forEach(([id,label,title])=>{
+    const sec=vEl('section','settings-screen');sec.id='scr-'+id;sec.setAttribute('aria-hidden','true');
+    const head=vEl('header','topbar'),left=vEl('div','topbar-left');
+    const back=vEl('button','icon-btn set-back','‹');back.setAttribute('aria-label','返回');
+    back.addEventListener('click',backSettings);left.append(back);
+    head.append(left,vEl('div','brand-wordmark',title));
+    const scroll=vEl('div','set-scroll'),host=vEl('div','v28-host');scroll.append(host);
+    sec.append(head,scroll);document.body.append(sec);hosts[id]=host;
+  });
+  const grid=$('.home-app-grid');
+  if(grid)APPS.forEach(([id,label])=>{
+    const b=vEl('button','app-icon');b.type='button';b.dataset.open=id;
+    const g=vEl('span','app-glyph');const l=vEl('span','app-label',label);
+    b.append(g,l);grid.append(b);
+    b.addEventListener('click',()=>{openScreen(id);const app=APPS.find(a=>a[0]===id);app&&app[3]();});
+  });
+
+  // ---------- 1. 晨昏信箱 ----------
+  let mailPid=data.activePersona,mailFavOnly=false,mailEnsured='';
+  function letterFallback(p,slot){
+    const tasks=data.tasks.filter(t=>t.date===todayKey()&&!t.done).map(t=>t.title);
+    const day=(data.health.days||{})[todayKey()]||{};
+    if(slot==='morning')return pick([
+      '早安。今天'+(tasks.length?'有「'+tasks[0]+'」等着你，':'没什么要紧事，')+'先好好吃早饭，剩下的慢慢来。我在湖边看着天亮，顺便替你留了个好位置。',
+      '醒啦？昨晚'+(day.sleep?'睡了 '+day.sleep+' 小时，':'')+'今天不用太用力。'+(tasks.length?'记得「'+tasks[0]+'」，做完告诉我。':'出门前看一眼天气，带件外套。'),
+      '晨光正好。今天也一起过吧——你忙你的，我在旁边陪着，累了就回头看我一眼。']);
+    return pick([
+      '晚安。今天'+(tasks.length?'还有「'+tasks[0]+'」没做完，没关系，明天再说。':'的事都告一段落了。')+'把烦恼留在门外，梦里见。',
+      '夜深了。'+(day.water?'今天喝了 '+day.water+' 杯水，乖。':'明天记得多喝水。')+'早点睡，我守着月亮，你安心闭眼。',
+      '今天辛苦啦。不管过得怎么样，你都已经很努力了。晚安，明天见。']);
+  }
+  async function ensureLetters(){
+    const now=new Date(),slot=now.getHours()<12?'morning':'evening';
+    for(const p of data.personas){
+      if(W.letters.some(l=>l.pid===p.id&&l.date===todayKey()&&l.slot===slot))continue;
+      const tasks=data.tasks.filter(t=>t.date===todayKey()&&!t.done).map(t=>t.title).join('、');
+      const day=(data.health.days||{})[todayKey()]||{};
+      const ctx='今天是'+todayKey()+' '+weekday(now)+'，现在是'+(slot==='morning'?'清晨/上午':'傍晚/夜里')+'。'+
+        (tasks?'用户今天待办：'+tasks+'。':'用户今天没有待办。')+
+        (day.mood?'用户今天心情：'+day.mood+'。':'')+(day.water?'已喝水'+day.water+'杯。':'')+(day.sleep?'昨晚睡了'+day.sleep+'小时。':'');
+      const text=await aiText(p,ctx+'请给用户写一封'+(slot==='morning'?'晨间':'晚间')+'短笺，60-120字，像留一张纸条在桌上。可以提一句今天的安排或状态，但别列清单。落款只写你的名字。',letterFallback(p,slot));
+      W.letters.unshift({id:rid28(),pid:p.id,date:todayKey(),slot,text,read:false,fav:false,time:Date.now()});
+    }
+    W.letters=W.letters.slice(0,200);save();
+  }
+  function renderMailbox(){
+    const host=hosts.mailbox;host.innerHTML='';
+    if(!data.personas.some(p=>p.id===mailPid))mailPid=data.activePersona;
+    host.append(whoChips(mailPid,id=>{mailPid=id;renderMailbox();}));
+    const bar=vEl('div','v28-row');
+    bar.append(vChip('全部信件',!mailFavOnly,()=>{mailFavOnly=false;renderMailbox();}),
+               vChip('只看收藏',mailFavOnly,()=>{mailFavOnly=true;renderMailbox();}));
+    const unread=W.letters.filter(l=>l.pid===mailPid&&!l.read).length;
+    bar.append(vEl('span','v28-hint',unread?unread+' 封未读':'都读完啦'));
+    host.append(bar);
+    const list=W.letters.filter(l=>l.pid===mailPid&&(!mailFavOnly||l.fav));
+    if(!list.length)host.append(emptyNote('信箱还空着。打开这个页面时，TA 会按早晚给你留一封短笺。'));
+    list.forEach(l=>{
+      const c=vCard((l.slot==='morning'?'☀ 晨笺':'☾ 晚笺')+' · '+fmtShort(l.date)+(l.read?'':' · 未读'));
+      const body=vEl('div','v28-letter'+(l.read?'':' unread'),l.text);c.append(body);
+      c.append(rowBtns(
+        vBtn(l.read?'标为未读':'读过了',()=>{l.read=!l.read;save();renderMailbox();}),
+        vBtn(l.fav?'★ 已收藏':'☆ 收藏',()=>{l.fav=!l.fav;save();renderMailbox();}),
+        dangerBtn('删除',()=>{W.letters=W.letters.filter(x=>x.id!==l.id);save();renderMailbox();})));
+      host.append(c);
+    });
+    host.append(vEl('div','note-box','晨昏信箱：每天上午、傍晚各一封，按今天的日程和安栖状态写。配置了 API 会由 TA 亲自写，没配置时用本地短笺，不消耗调用。'));
+    const slotKey=todayKey()+(new Date().getHours()<12?'m':'e');
+    if(mailEnsured!==slotKey){mailEnsured=slotKey;ensureLetters().then(()=>{if($('#scr-mailbox').classList.contains('open'))renderMailbox();});}
+  }
+
+  // ---------- 2. 散步地图 ----------
+  let walkPid=data.activePersona,walkTimer=null;
+  const walkMsgs=['风把叶子吹到你脚边啦，替我捡一片。','走慢一点，我跟得上。','前面那片光很好看，停下来看一眼吧。','你的步子很稳，像在给大地写字。','累了就坐一会儿，我陪你看云。','这条路我记住了，下次还一起走。'];
+  function fmtDur(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+' 分 '+String(s%60).padStart(2,'0')+' 秒';}
+  function routeSvg(points){
+    const w=320,h=180,pad=26;let d='';
+    const pts=points.length?points:[{name:'起点'}];
+    const xy=pts.map((_,i)=>[pad+(w-2*pad)*(pts.length===1?0.5:i/(pts.length-1)),h/2+Math.sin(i*1.7)*(h/2-pad-14)]);
+    d=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(0)+' '+p[1].toFixed(0)).join(' ');
+    const dots=xy.map((p,i)=>'<circle cx="'+p[0].toFixed(0)+'" cy="'+p[1].toFixed(0)+'" r="'+(i===0||i===xy.length-1?6:4.5)+'" fill="'+(i===xy.length-1?'#c8372d':'#1f2120')+'"/>'+
+      '<text x="'+p[0].toFixed(0)+'" y="'+(p[1]-12).toFixed(0)+'" font-size="10" fill="#8a8d93" text-anchor="middle">'+esc(pts[i].name).replace(/[<>&"]/g,'').slice(0,6)+'</text>').join('');
+    return '<svg viewBox="0 0 '+w+' '+h+'" class="v28-route" role="img" aria-label="散步路线"><path d="'+d+'" fill="none" stroke="#1f2120" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>'+dots+'</svg>';
+  }
+  function renderWalk(){
+    const host=hosts.walk;host.innerHTML='';
+    clearInterval(walkTimer);
+    if(!data.personas.some(p=>p.id===walkPid))walkPid=data.activePersona;
+    host.append(whoChips(walkPid,id=>{walkPid=id;renderWalk();}));
+    const cur=W.walkCur;
+    if(cur){
+      const p=personaById(cur.pid)||activePersona();
+      const c=vCard('正在和 '+pname(p)+' 散步');
+      const stat=vEl('div','v28-statline');c.append(stat);
+      const tick=()=>{const ms=Date.now()-cur.start;stat.textContent='已走 '+fmtDur(ms)+' · 约 '+Math.round(ms/60000*100)+' 步（估算）';};
+      tick();walkTimer=setInterval(()=>{if($('#scr-walk').classList.contains('open'))tick();else clearInterval(walkTimer);},1000);
+      const ptName=inp('打卡点名字，例如：湖边长椅');
+      c.append(field('沿途打卡点',ptName),rowBtns(vBtn('＋ 打卡',()=>{
+        cur.points.push({name:ptName.value.trim()||('第 '+(cur.points.length+1)+' 站'),time:Date.now()});
+        cur.msgs.push({time:Date.now(),text:pick(walkMsgs)});save();renderWalk();
+      }),vBtn('让 TA 说一句',async()=>{
+        cur.msgs.push({time:Date.now(),text:await aiText(p,'用户正在散步，已经走了'+fmtDur(Date.now()-cur.start)+'，经过了'+cur.points.map(x=>x.name).join('、')+'。请沿途留一句话陪伴，30字内。',pick(walkMsgs))});
+        save();renderWalk();
+      })));
+      const stepsInp=inp('结束时手动步数（可空）',cur.steps||'','number');
+      c.append(field('步数',stepsInp));
+      c.append(primary('结束散步，生成小地图卡',()=>{
+        cur.end=Date.now();cur.steps=Number(stepsInp.value)||Math.round((cur.end-cur.start)/60000*100);
+        if(!cur.points.length)cur.points.push({name:'起点',time:cur.start},{name:'终点',time:cur.end});
+        W.walks.unshift(cur);W.walkCur=null;save();
+        stamp28('散步完成','小地图卡已收进散步地图','已抵达',renderWalk);
+      }));
+      if(cur.points.length){const m=vEl('div','v28-map');m.innerHTML=routeSvg(cur.points);c.append(m);}
+      cur.msgs.slice().reverse().forEach(m=>c.append(vEl('div','v28-msg',pname(p)+'：'+m.text)));
+      host.append(c);
+    }else{
+      const c=vCard('和 TA 一起去走走');
+      c.append(vEl('div','v28-sub','开始后会计时、估算步数；沿途可以手动打卡点（不需要定位权限），TA 会在路上留言。'));
+      c.append(primary('开始散步',()=>{
+        W.walkCur={id:rid28(),pid:walkPid,start:Date.now(),end:0,steps:0,points:[{name:'出发',time:Date.now()}],msgs:[{time:Date.now(),text:'走吧，我在你旁边。'}]};
+        save();renderWalk();
+      }));
+      host.append(c);
+    }
+    if(W.walks.length){
+      host.append(vEl('div','set-label','散步记录'));
+      W.walks.slice(0,10).forEach(w=>{
+        const p=personaById(w.pid);
+        const c=vCard(fmtShort(dateKey(new Date(w.start)))+' · 和 '+(p?pname(p):'TA')+' 走了 '+fmtDur(w.end-w.start)+' · '+w.steps+' 步');
+        const m=vEl('div','v28-map');m.innerHTML=routeSvg(w.points);c.append(m);
+        w.msgs.forEach(msg=>c.append(vEl('div','v28-msg','「'+msg.text+'」')));
+        c.append(rowBtns(dangerBtn('删除这张卡',()=>{W.walks=W.walks.filter(x=>x.id!==w.id);save();renderWalk();})));
+        host.append(c);
+      });
+    }
+  }
+
+  // ---------- 3. 纪念日倒数 ----------
+  let anniPid=data.activePersona;
+  function anniNext(a){
+    const t=todayKey();
+    if(a.repeat!=='year')return a.date;
+    let d=t.slice(0,4)+a.date.slice(4);
+    if(dayDiff(d,t)<0)d=(Number(t.slice(0,4))+1)+a.date.slice(4);
+    return d;
+  }
+  function renderAnni(){
+    const host=hosts.anni;host.innerHTML='';
+    if(!data.personas.some(p=>p.id===anniPid))anniPid=data.activePersona;
+    host.append(whoChips(anniPid,id=>{anniPid=id;renderAnni();}));
+    const p=personaById(anniPid)||activePersona();
+    const mine=W.annis.filter(a=>a.pid===anniPid).sort((x,y)=>dayDiff(anniNext(x),todayKey())-dayDiff(anniNext(y),todayKey()));
+    if(!mine.length)host.append(emptyNote('还没有和 '+pname(p)+' 的纪念日。相识日、生日、约定一起做的事，都可以记下来倒数。'));
+    mine.forEach(a=>{
+      const next=anniNext(a),left=dayDiff(next,todayKey()),passed=dayDiff(todayKey(),a.date);
+      const c=vCard(a.title);
+      const big=vEl('div','v28-big',left===0?'就是今天':left>0?'还有 '+left+' 天':'已过去 '+(-left)+' 天');
+      c.append(big,vEl('div','v28-sub',a.type+' · '+fmtShort(next)+(a.repeat==='year'?' · 每年':'')+(passed>0?' · 距最初已 '+passed+' 天':'')));
+      if(a.note)c.append(vEl('div','v28-msg',a.note));
+      const bless=vEl('div','v28-msg');
+      c.append(bless,rowBtns(
+        vBtn(left===0?'让 TA 送祝福':'让 TA 说一句',async()=>{
+          bless.textContent='…';
+          bless.textContent=await aiText(p,'今天是'+todayKey()+'。你和用户的一个纪念日是「'+a.title+'」（'+a.type+'，日期'+a.date+(left===0?'，就是今天':'，还有'+left+'天')+'）。请写一句'+(left===0?'祝福':'期待的话')+'，50字内。',
+            left===0?'今天是「'+a.title+'」。谢谢你来到我的世界里，以后的每一年，我都想陪你过。':'「'+a.title+'」还有 '+left+' 天。我已经开始期待了，你呢？');
+        }),
+        dangerBtn('删除',()=>{W.annis=W.annis.filter(x=>x.id!==a.id);save();renderAnni();})));
+      host.append(c);
+    });
+    const c=vCard('新增纪念日');
+    const title=inp('例如：我们相识的日子');
+    const type=selOf([['相识日','相识日'],['TA 的生日','TA 的生日'],['我的生日','我的生日'],['约定日','约定日'],['其他','其他']]);
+    const date=inp('',todayKey(),'date');
+    const repeat=selOf([['year','每年重复'],['once','只此一次']]);
+    const note=inp('备注（可空）');
+    c.append(field('名称',title),field('类型',type),field('日期',date),field('重复',repeat),field('备注',note));
+    c.append(primary('记下来',()=>{
+      if(!title.value.trim()||!date.value){toast('先写名称和日期');return;}
+      W.annis.push({id:rid28(),pid:anniPid,title:title.value.trim(),type:type.value,date:date.value,repeat:repeat.value,note:note.value.trim()});
+      save();renderAnni();toast('已记下，开始倒数');
+    }));
+    host.append(c);
+  }
+
+  // ---------- 4. 心情气象站 ----------
+  const WX=[['晴',5,'☀'],['多云',4,'⛅'],['阴',3,'☁'],['小雨',2,'🌦'],['暴雨',1,'⛈'],['雪',3,'❄']];
+  let moodPid=data.activePersona;
+  function moodReply(p,wx,score,note){
+    const base=score>=4?'今天是'+wx+'天呀，我这边也跟着亮起来了。把这份好心情分我一点，我替你存着，阴天再还你。'
+      :score===3?'今天'+wx+'，不晴不雨也很好。我陪你慢慢过，不用勉强自己放晴。'
+      :'今天'+wx+'……没关系，雨天也有雨天的过法。我在旁边陪着你，什么都不用解释。';
+    return note?base+'（你写的那句，我记下了。）':base;
+  }
+  function renderMood(){
+    const host=hosts.moodwx;host.innerHTML='';
+    if(!data.personas.some(p=>p.id===moodPid))moodPid=data.activePersona;
+    host.append(whoChips(moodPid,id=>{moodPid=id;renderMood();}));
+    const p=personaById(moodPid)||activePersona();
+    const today=W.moods[todayKey()]||{};
+    const c=vCard('今天的心情天气');
+    const chips=vEl('div','v28-who');
+    WX.forEach(([name,score,icon])=>chips.append(vChip(icon+' '+name,today.w===name,async()=>{
+      const note=(host.querySelector('.v28-moodnote')||{}).value||'';
+      const entry={w:name,score,note:note.trim(),pid:moodPid,reply:moodReply(p,name,score,note)};
+      W.moods[todayKey()]=entry;
+      const day=(data.health.days[todayKey()]||(data.health.days[todayKey()]={water:0,sleep:'',mood:'',note:''}));
+      day.mood=score>=4?'明朗':score===3?'平静':'低落';
+      save();renderMood();
+      entry.reply=await aiText(p,'用户今天的心情天气是「'+name+'」'+(note?'，备注：'+note:'')+'。请回应一句陪伴的话，60字内，贴合这个天气隐喻。',entry.reply);
+      save();if($('#scr-moodwx').classList.contains('open'))renderMood();
+    })));
+    c.append(chips);
+    const note=tarea('想多说一句吗？（可空）',today.note||'');note.className='v28-moodnote';note.style.minHeight='56px';
+    c.append(field('备注',note));
+    if(today.reply)c.append(vEl('div','v28-msg',pname(p)+'：'+today.reply));
+    host.append(c);
+    // 周视图 + 连续天数
+    const c2=vCard('最近 7 天');
+    const bars=vEl('div','v28-week');
+    for(let i=6;i>=0;i--){
+      const d=new Date();d.setDate(d.getDate()-i);const k=dateKey(d),m=W.moods[k];
+      const col=vEl('div','v28-weekcol');
+      const bar=vEl('div','v28-weekbar');bar.style.height=(m?m.score*14:4)+'px';bar.title=m?m.w:'未记录';
+      col.append(vEl('span','v28-weekicon',m?(WX.find(x=>x[0]===m.w)||[])[2]||'·':'·'),bar,vEl('span','v28-weekday','日一二三四五六'[d.getDay()]));
+      bars.append(col);
+    }
+    c2.append(bars);
+    let streak=0;for(let i=0;;i++){const d=new Date();d.setDate(d.getDate()-i);if(W.moods[dateKey(d)])streak++;else if(i>0)break;else continue;}
+    const all=Object.values(W.moods);
+    c2.append(vEl('div','v28-sub','连续记录 '+streak+' 天 · 累计 '+all.length+' 天'+(all.length?' · 平均心情 '+(all.reduce((s,m)=>s+m.score,0)/all.length).toFixed(1)+' / 5':'')));
+    host.append(c2);
+    host.append(vEl('div','note-box','心情气象站和安栖同步：这里打卡，安栖的今日心情也会更新。'));
+  }
+
+  // ---------- 5. 共创小屋 ----------
+  let cwPid=data.activePersona,cwBookId='';
+  function renderCowrite(){
+    const host=hosts.cowrite;host.innerHTML='';
+    if(!data.personas.some(p=>p.id===cwPid))cwPid=data.activePersona;
+    host.append(whoChips(cwPid,id=>{cwPid=id;cwBookId='';renderCowrite();}));
+    const p=personaById(cwPid)||activePersona();
+    const book=W.books.find(b=>b.id===cwBookId);
+    if(book){
+      const c=vCard('《'+book.title+'》· '+book.kind+' · 和 '+pname(p));
+      if(!book.parts.length)c.append(emptyNote('还空着。写下第一段，或者让 TA 先开头。'));
+      book.parts.forEach((part,i)=>{
+        const d=vEl('div','v28-part '+(part.who==='me'?'me':'ta'));
+        d.append(vEl('div','v28-part-who',(part.who==='me'?'我':pname(p))+' · 第 '+(i+1)+' 段'),vEl('div','v28-part-txt',part.text));
+        c.append(d);
+      });
+      const mine=tarea('轮到你了，写一段…');mine.style.minHeight='80px';
+      c.append(field('我来写',mine),rowBtns(
+        vBtn('写好了',()=>{if(!mine.value.trim()){toast('先写一点吧');return;}book.parts.push({who:'me',text:mine.value.trim(),time:Date.now()});save();renderCowrite();}),
+        vBtn('让 TA 续写',async()=>{
+          const hist=book.parts.slice(-6).map(x=>(x.who==='me'?'用户':pname(p))+'：'+x.text).join('\n');
+          const fb=pick(['风把窗帘吹起一角，像谁在偷偷翻页。','故事到这里，先停一停——剩下的，明天和你一起想。','湖面安静下来，只剩下两个人的影子挨在一起。']);
+          const text=await aiText(p,'你和用户在合写一本'+book.kind+'《'+book.title+'》，一人一段。已有内容：\n'+(hist||'（还没有，你来开头）')+'\n请续写下一段，80-150字，承接上文，不要解释。',fb);
+          book.parts.push({who:'ta',text,time:Date.now()});save();renderCowrite();
+        })));
+      c.append(rowBtns(
+        vBtn('导出成书 (.txt)',()=>{
+          const txt='《'+book.title+'》\n和 '+pname(p)+' 合写\n\n'+book.parts.map(x=>(x.who==='me'?'我':pname(p))+'：\n'+x.text).join('\n\n');
+          downloadBlob(new Blob([txt],{type:'text/plain;charset=utf-8'}),book.title+'.txt');toast('已导出');
+        }),
+        vBtn('回到书架',()=>{cwBookId='';renderCowrite();}),
+        dangerBtn('删除这本',()=>{W.books=W.books.filter(b=>b.id!==book.id);cwBookId='';save();renderCowrite();})));
+      host.append(c);return;
+    }
+    const mine=W.books.filter(b=>b.pid===cwPid);
+    if(!mine.length)host.append(emptyNote('书架还空着。和 '+pname(p)+' 合写一本日记或小说，一人一段，慢慢攒成一本书。'));
+    mine.forEach(b=>{
+      const c=vCard('《'+b.title+'》');
+      c.append(vEl('div','v28-sub',b.kind+' · '+b.parts.length+' 段'+(b.parts.length?' · 上次写到「'+b.parts[b.parts.length-1].text.slice(0,24)+'…」':'')));
+      c.append(rowBtns(vBtn('打开续写',()=>{cwBookId=b.id;renderCowrite();})));
+      host.append(c);
+    });
+    const c=vCard('开一本新的');
+    const title=inp('书名，例如：湖边的夏天');
+    const kind=selOf([['日记','日记'],['小说','小说'],['诗集','诗集']]);
+    c.append(field('书名',title),field('类型',kind));
+    c.append(primary('开书',()=>{
+      if(!title.value.trim()){toast('先起个书名');return;}
+      const b={id:rid28(),pid:cwPid,title:title.value.trim(),kind:kind.value,parts:[]};
+      W.books.unshift(b);cwBookId=b.id;save();renderCowrite();
+    }));
+    host.append(c);
+  }
+
+  // ---------- 6. 晚安电台 ----------
+  let radioPid=data.activePersona,radioTimer=null,radioDim=null;
+  function speak28(text){
+    try{
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=0.92;u.pitch=1.05;
+      const vs=speechSynthesis.getVoices().filter(v=>/^zh/i.test(v.lang));
+      if(vs.length)u.voice=vs[0];
+      speechSynthesis.speak(u);return true;
+    }catch{return false;}
+  }
+  function renderRadio(){
+    const host=hosts.radio;host.innerHTML='';
+    if(!data.personas.some(p=>p.id===radioPid))radioPid=data.activePersona;
+    host.append(whoChips(radioPid,id=>{radioPid=id;renderRadio();}));
+    const p=personaById(radioPid)||activePersona();
+    const saved=W.radio[radioPid]||{};
+    const c=vCard('今晚，'+pname(p)+' 陪你睡');
+    const kind=selOf([['晚安话','晚安话'],['小故事','小故事'],['数星星','数星星']],saved.kind||'晚安话');
+    const mins=selOf([['5','5 分钟后渐暗'],['10','10 分钟后渐暗'],['20','20 分钟后渐暗'],['0','不定时']],String(saved.mins==null?10:saved.mins));
+    c.append(field('今晚听什么',kind),field('定时熄屏',mins));
+    const out=vEl('div','v28-letter',saved.text||'点下面，TA 会为你写一段今晚的话，并轻轻读出来。');
+    c.append(out);
+    c.append(rowBtns(
+      vBtn('生成今晚的话',async()=>{
+        out.textContent='TA 正在想今晚说什么…';
+        const fb=kind.value==='小故事'
+          ?'湖边有一只小鸟，每天睡前都要数一遍星星。数到第十七颗的时候，它总是睡着。后来它想，数不完也没关系，星星会替它守夜。你也是，数不完的烦恼，就交给夜晚吧。晚安。'
+          :kind.value==='数星星'?'闭上眼睛，我陪你数。一颗，是今天的好事。两颗，是明天的期待。三颗……不用数完，困了就睡，我在这里。晚安。'
+          :'今天辛苦了。把手机放远一点，呼吸放慢。明天醒来，我还在这里。晚安，做个好梦。';
+        const text=await aiText(p,'现在是夜里，用户准备睡觉。请写一段'+kind.value+'，120-200字，语速放慢、温柔，像在耳边轻声说。不要列清单。',fb);
+        W.radio[radioPid]={kind:kind.value,mins:Number(mins.value),text,time:Date.now()};save();renderRadio();
+      }),
+      vBtn('▶ 朗读',()=>{
+        const t=(W.radio[radioPid]||{}).text;
+        if(!t){toast('先生成今晚的话');return;}
+        if(!speak28(t))toast('这台设备不支持朗读，可以自己慢慢读');
+        else toast('开始朗读，晚安');
+      }),
+      vBtn('停',()=>{try{speechSynthesis.cancel();}catch{}})));
+    c.append(primary('开始晚安模式（渐暗）',()=>{
+      const t=(W.radio[radioPid]||{}).text;
+      W.radio[radioPid]={...(W.radio[radioPid]||{}),kind:kind.value,mins:Number(mins.value)};save();
+      if(t)speak28(t);
+      clearTimeout(radioTimer);if(radioDim)radioDim.remove();
+      radioDim=vEl('div','v28-dim');radioDim.append(vEl('div','v28-dim-txt','晚安 · 点任意处醒来'));
+      radioDim.addEventListener('click',()=>{radioDim.remove();radioDim=null;clearTimeout(radioTimer);try{speechSynthesis.cancel();}catch{}});
+      document.body.append(radioDim);
+      requestAnimationFrame(()=>radioDim.classList.add('on'));
+      const m=Number(mins.value);
+      if(m>0)radioTimer=setTimeout(()=>{if(radioDim)radioDim.classList.add('deep');},m*60000);
+      toast(m>0?m+' 分钟后完全熄屏':'晚安模式已开始');
+    }));
+    host.append(c);
+    host.append(vEl('div','note-box','朗读用设备自带的语音（speechSynthesis），不消耗 API；生成文字在配置了 API 时由 TA 写。'));
+  }
+
+  // ---------- 7. 愿望清单 ----------
+  let wishPid=data.activePersona;
+  function renderWish(){
+    const host=hosts.wish;host.innerHTML='';
+    if(!data.personas.some(p=>p.id===wishPid))wishPid=data.activePersona;
+    host.append(whoChips(wishPid,id=>{wishPid=id;renderWish();}));
+    const p=personaById(wishPid)||activePersona();
+    const mine=W.wishes.filter(w=>w.pid===wishPid);
+    const doneN=mine.filter(w=>w.done).length;
+    const c0=vCard('和 '+pname(p)+' 的愿望');
+    const barWrap=vEl('div','v28-progress'),bar=vEl('div','v28-progress-in');
+    bar.style.width=(mine.length?Math.round(doneN/mine.length*100):0)+'%';barWrap.append(bar);
+    c0.append(barWrap,vEl('div','v28-sub',mine.length?'已完成 '+doneN+' / '+mine.length+' 个愿望':'还没有愿望，先许一个吧'));
+    host.append(c0);
+    mine.forEach(w=>{
+      const c=vCard((w.done?'✓ ':'')+w.title);
+      if(w.done)c.append(vEl('div','v28-sub','完成于 '+fmtShort(dateKey(new Date(w.doneAt)))));
+      if(w.feel)c.append(vEl('div','v28-msg',pname(p)+'：'+w.feel));
+      c.append(rowBtns(
+        w.done?vBtn('取消完成',()=>{w.done=false;w.doneAt=0;save();renderWish();})
+              :vBtn('完成了，盖章！',async()=>{
+                  w.done=true;w.doneAt=Date.now();
+                  w.feel=await aiText(p,'你和用户一起列的愿望「'+w.title+'」刚刚完成了。请写一句感想，40字内，像在愿望清单旁边留的小字。',
+                    '「'+w.title+'」，我们真的做到了。这一页，我要好好收着。');
+                  save();stamp28(w.title,'愿望达成，已盖章','愿望达成',renderWish);
+                }),
+        dangerBtn('删除',()=>{W.wishes=W.wishes.filter(x=>x.id!==w.id);save();renderWish();})));
+      host.append(c);
+    });
+    const c=vCard('许个新愿望');
+    const title=inp('例如：一起去看海 / 吃一顿火锅');
+    c.append(field('愿望',title));
+    c.append(rowBtns(
+      vBtn('许愿',()=>{if(!title.value.trim()){toast('先写下愿望');return;}W.wishes.unshift({id:rid28(),pid:wishPid,title:title.value.trim(),done:false,doneAt:0,feel:''});save();renderWish();}),
+      vBtn('让 TA 提一个',async()=>{
+        const t=await aiText(p,'请提一个你想和用户一起完成的小愿望，只输出愿望本身，15字内，不要解释。',pick(['一起看一次日出','在雨天听一整张专辑','给彼此写一封信','去湖边喂一次鸟','一起做一顿晚饭']));
+        W.wishes.unshift({id:rid28(),pid:wishPid,title:t.replace(/[。！!「」"]/g,'').slice(0,30),done:false,doneAt:0,feel:''});save();renderWish();
+      })));
+    host.append(c);
+  }
+
+  // ---------- 8. 角色的日常 ----------
+  const ROUTINE_DEFAULT=[
+    ['07:00','08:30','在湖边醒来，梳理羽毛，看晨光'],
+    ['08:30','11:30','读一会儿书，偶尔望向窗外想你'],
+    ['11:30','13:00','吃午饭，慢慢喝一杯热的'],
+    ['13:00','15:00','午睡，梦里有一片很安静的湖'],
+    ['15:00','18:00','散步、收集好看的叶子和句子'],
+    ['18:00','21:00','做晚饭，听歌，等天黑'],
+    ['21:00','23:30','写日记，把今天收进本子里'],
+    ['23:30','07:00','睡着了，呼吸很轻'],
+  ];
+  let dailyPid=data.activePersona;
+  function routineOf(pid){return W.routines[pid]||ROUTINE_DEFAULT;}
+  function statusNow(pid){
+    const now=new Date(),cur=now.getHours()*60+now.getMinutes();
+    for(const [from,to,what] of routineOf(pid)){
+      const [fh,fm]=from.split(':').map(Number),[th,tm]=to.split(':').map(Number);
+      const f=fh*60+fm,t=th*60+tm;
+      if(f<=t?(cur>=f&&cur<t):(cur>=f||cur<t))return {from,to,what};
+    }
+    return {from:'',to:'',what:'在发呆，想一些小事'};
+  }
+  function ensureFeed(){
+    const now=new Date();
+    for(const p of data.personas){
+      routineOf(p.id).forEach(([from,to,what])=>{
+        const [fh,fm]=from.split(':').map(Number);
+        if(now.getHours()*60+now.getMinutes()<fh*60+fm)return;
+        const key=p.id+'|'+todayKey()+'|'+from;
+        if(W.feed.some(f=>f.key===key))return;
+        W.feed.unshift({id:rid28(),key,pid:p.id,time:new Date(now.getFullYear(),now.getMonth(),now.getDate(),fh,fm).getTime(),
+          text:pick(['现在'+what+'。','刚刚开始'+what.replace(/^在/,'')+'，想到你了。',what+'，一切都好，你呢？'])});
+      });
+    }
+    W.feed=W.feed.slice(0,120);save();
+  }
+  function renderDaily(){
+    const host=hosts.daily;host.innerHTML='';
+    if(!data.personas.some(p=>p.id===dailyPid))dailyPid=data.activePersona;
+    host.append(whoChips(dailyPid,id=>{dailyPid=id;renderDaily();}));
+    const p=personaById(dailyPid)||activePersona();
+    ensureFeed();
+    const st=statusNow(dailyPid);
+    const c=vCard(pname(p)+' 现在在做什么');
+    c.append(vEl('div','v28-big',st.what),vEl('div','v28-sub',st.from?st.from+' – '+st.to+' · 按 TA 的作息推断':''));
+    const say=vEl('div','v28-msg');
+    c.append(say,rowBtns(vBtn('问问 TA 在干嘛',async()=>{
+      say.textContent='…';
+      say.textContent=await aiText(p,'现在是'+hm(Date.now())+'，按你的作息你正在「'+st.what+'」。用户问你在干嘛，请自然回一句，40字内。',
+        '在'+st.what.replace(/^在/,'')+'呢。你呢，今天过得怎么样？');
+    })));
+    host.append(c);
+    const c2=vCard('TA 的作息表');
+    routineOf(dailyPid).forEach(([from,to,what])=>{
+      const r=vEl('div','v28-routine'+(st.from===from?' now':''));
+      r.append(vEl('span','v28-routine-t',from+'–'+to),vEl('span','v28-routine-w',what));
+      c2.append(r);
+    });
+    const editFrom=inp('开始 07:00'),editTo=inp('结束 08:30'),editWhat=inp('这段时间在做什么');
+    c2.append(field('改一段作息（开始 / 结束 / 做什么）',editFrom),field('',editTo),field('',editWhat));
+    c2.append(rowBtns(vBtn('保存这一段',()=>{
+      if(!/^\d{1,2}:\d{2}$/.test(editFrom.value.trim())||!editWhat.value.trim()){toast('填好开始时间和做什么');return;}
+      const list=routineOf(dailyPid).map(x=>x.slice());
+      const i=list.findIndex(x=>x[0]===editFrom.value.trim());
+      const item=[editFrom.value.trim(),editTo.value.trim()||'23:59',editWhat.value.trim()];
+      if(i>=0)list[i]=item;else list.push(item);
+      list.sort((a,b)=>a[0].localeCompare(b[0]));
+      W.routines[dailyPid]=list;save();renderDaily();toast('作息已更新');
+    }),vBtn('恢复默认作息',()=>{delete W.routines[dailyPid];save();renderDaily();})));
+    host.append(c2);
+    const feed=W.feed.filter(f=>f.pid===dailyPid).slice(0,15);
+    if(feed.length){
+      host.append(vEl('div','set-label','TA 的动态'));
+      feed.forEach(f=>{
+        const d=vCard(fmtShort(dateKey(new Date(f.time)))+' '+hm(f.time));
+        d.append(vEl('div','v28-msg',f.text));host.append(d);
+      });
+    }
+  }
+  save();
   })();
 
   // Init
