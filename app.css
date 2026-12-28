@@ -434,7 +434,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   border: 1px solid var(--line);
   display: grid;
   place-items: center;
-  background-size: cover;
+  background-size: 118% 118%;
   background-position: center;
   background-repeat: no-repeat;
   overflow: hidden;
@@ -444,17 +444,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .app-label { font-size: 11px; color: var(--ink-2); letter-spacing: 0.02em; }
 
 /* ===== 自定义应用图标（本地仓库 icons/） ===== */
-.app-icon[data-go="chatlist"] .app-glyph { background-image: url('icons/IMG_2718.png'); }
+.app-icon[data-go="chatlist"] .app-glyph { background-image: url('icons/IMG_2717.png'); }
 .app-icon[data-go="fish"] .app-glyph { background-image: url('icons/IMG_2719.png'); }
 .app-icon[data-go="album"] .app-glyph { background-image: url('icons/IMG_2721.png'); }
 .app-icon[data-go="calendar"] .app-glyph { background-image: url('icons/IMG_2728.png'); }
 .app-icon#appMemory .app-glyph { background-image: url('icons/IMG_2732.png'); }
-.app-icon[data-open="books"] .app-glyph { background-image: url('icons/IMG_2734.png'); }
+.app-icon[data-open="books"] .app-glyph { background-image: url('icons/IMG_2714.png'); }
 .app-icon[data-open="watch"] .app-glyph { background-image: url('icons/IMG_2724.png'); }
 .app-icon[data-open="music"] .app-glyph { background-image: url('icons/IMG_2726.png'); }
-.app-icon[data-open="lock"] .app-glyph { background-image: url('icons/IMG_2727.png'); }
-.app-icon[data-open="health"] .app-glyph { background-image: url('icons/IMG_2725.png'); }
-.app-icon[data-open="wardrobe"] .app-glyph { background-image: url('icons/IMG_2736.png'); }
+.app-icon[data-open="lock"] .app-glyph { background-image: url('icons/IMG_2734.png'); }
+.app-icon[data-open="health"] .app-glyph { background-image: url('icons/IMG_2718.png'); }
+.app-icon[data-open="wardrobe"] .app-glyph { background-image: url('icons/IMG_2735.png'); }
 .app-icon[data-open="looks"] .app-glyph { background-image: url('icons/IMG_2720.png'); }
 .app-icon[data-open="community"] .app-glyph { background-image: url('icons/IMG_2723.png'); }
 
