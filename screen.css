@@ -615,7 +615,8 @@ body .field-row>.field{flex:1 1 140px!important;min-width:0!important}
 /* 内联 flex 行（如角色编辑导出/备份/删除四按钮）允许换行，不挤压 */
 body div[style*="display:flex"]{flex-wrap:wrap!important}
 
-/* ===== v30 聊天页顶栏与底栏收紧 ===== */
+/* ===== v30 聊天页顶栏与底栏收紧 + 气泡防竖排 ===== */
 body:has(#page-chat.active) .app>.topbar{display:none!important}
 #page-chat .chat-compose{padding-top:8px!important;padding-bottom:6px!important}
 #page-chat .compose-hint{padding-top:0!important;padding-bottom:max(4px,var(--safe-b))!important;margin-top:0!important}
+#page-chat .message .bubble{width:fit-content!important;max-width:100%!important;word-break:normal!important;overflow-wrap:break-word!important}
