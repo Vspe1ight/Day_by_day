@@ -981,12 +981,12 @@
   // Fishing — ink pond
   const REWARDS=[
     {kind:'title',name:'池畔闲人',rarity:'常见',w:20,desc:'路过池边，驻足片刻。'},
-    {kind:'title',name:'听雨客',rarity:'常见',w:18,desc:'喜欢在雨声里发呆的人。'},
+    {kind:'title',name:'听雨客',rarity:'常见',w:19,desc:'喜欢在雨声里发呆的人。'},
     {kind:'title',name:'一苇渡江',rarity:'少见',w:9,desc:'轻轻一叶，便过了岸。'},
     {kind:'title',name:'鱼乐知者',rarity:'稀有',w:5,desc:'懂得鱼之乐的人。'},
     {kind:'title',name:'锦鲤附体',rarity:'传说',w:1,desc:'今天的好运，都在你这边。'},
     {kind:'sign',name:'水深鱼自安',rarity:'常见',w:20,desc:'一句签名，写在你的名字下面。'},
-    {kind:'sign',name:'今日宜垂钓',rarity:'常见',w:18,desc:'万事不急，先去池边。'},
+    {kind:'sign',name:'今日宜垂钓',rarity:'常见',w:19,desc:'万事不急，先去池边。'},
     {kind:'sign',name:'一池墨，半盏茶',rarity:'少见',w:9,desc:'日子很慢，刚刚好。'},
     {kind:'sign',name:'风过无痕，我来过',rarity:'稀有',w:5,desc:'留一句话给以后的自己。'},
     {kind:'frame',name:'墨线框',rarity:'常见',w:12,frame:'ink',desc:'一圈利落的墨线。'},
@@ -1515,7 +1515,7 @@
 
 /* 4. 聊天页面（#page-chat 只影响聊天页） */
 /* #page-chat .chat-messages{ background:#fbf7f0 !important; } */
-/* #page-chat .message .bubble{ background:#fff !important; border-radius:18px !important; box-shadow:0 1px 3px rgba(0,0,0,.06); } */
+/* #page-chat .message .bubble{ background:#fff !important; border-radius:19px !important; box-shadow:0 1px 3px rgba(0,0,0,.06); } */
 /* #page-chat .message.user .bubble{ background:#171818 !important; color:#fff !important; } */
 /* #page-chat .chat-compose{ background:#faf7f2 !important; } */
 
@@ -2042,7 +2042,7 @@
 */
 
 /* 配方 G：更大的字、更松的行距 */
-/* .chat-page{--msg-size:15px;--msg-leading:1.95;--msg-gap:18px} */
+/* .chat-page{--msg-size:15px;--msg-leading:1.95;--msg-gap:19px} */
 
 /* 配方 H：顶部胶囊改成实心白底黑字
 .chat-page{--pill-bg:#f4f1e8;--pill-line:#f4f1e8;--pill-text:#1b1c1c}
@@ -2704,7 +2704,7 @@
 
 
   // ----- screen fit (top / bottom bars) -----
-  const DBD_VERSION='2026-12-22 · build 18';window.DBD_VERSION=DBD_VERSION;
+  const DBD_VERSION='2026-12-22 · build 19';window.DBD_VERSION=DBD_VERSION;
   const FIT_PRESETS=[['自动（推荐）',null],['iPhone 灵动岛',{top:59,bottom:16,bar:58}],['iPhone 刘海',{top:47,bottom:16,bar:58}],['安卓挖孔屏',{top:30,bottom:10,bar:58}],['无刘海 / 平板 / 电脑',{top:0,bottom:6,bar:58}]];
   function fitCfg(){if(!data.screen||typeof data.screen!=='object')data.screen={mode:'auto',top:0,bottom:8,bar:58};return data.screen;}
   function applyScreen(){
