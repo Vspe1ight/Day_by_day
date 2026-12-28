@@ -12,11 +12,11 @@
 <link rel="icon" type="image/png" href="icon-192.png" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>候鸟来信 · 飞笺</title>
-<link rel=stylesheet href="app.css?v=21">
+<link rel=stylesheet href="app.css?v=22">
 
 
-<link rel=stylesheet href="splash.css?v=21">
-<link rel=stylesheet href="screen.css?v=21">
+<link rel=stylesheet href="splash.css?v=22">
+<link rel=stylesheet href="screen.css?v=22">
 </head>
 <body>
 <div id="splash" hidden><div class="sp-root">
@@ -103,7 +103,7 @@
   </main>
 
   </div><button id="splashSkip" type="button" aria-label="跳过开屏动画">跳过 ›</button></div>
-<script src="splash.js?v=21"></script>
+<script src="splash.js?v=22"></script>
 
 <div class="app">
   <header class="topbar">
@@ -570,7 +570,7 @@
       <div class="chip-wrap" id="lockApps"></div>
       <div class="set-label">TIME · 锁多久</div>
       <div class="chip-wrap" id="lockDur"></div>
-      <div class="field" style="margin-top:21px"><label>TA 对你说的话（可选，留空会用默认的）</label><textarea id="lockLine" style="min-height:70px"></textarea></div>
+      <div class="field" style="margin-top:22px"><label>TA 对你说的话（可选，留空会用默认的）</label><textarea id="lockLine" style="min-height:70px"></textarea></div>
       <button type="button" class="primary-btn" id="lockStart">开始锁定</button>
     </div>
     <div id="lockActive" hidden>
@@ -746,7 +746,7 @@
     <div class="set-label">BINDING · 绑定角色</div>
     <div class="chip-wrap" id="maskBindList"></div>
     <div class="note-box">面具就是你和角色聊天时的人设。绑定后，这些角色会用当前面具里的姓名、年龄和设定来认识你；没有绑定的角色，使用"使用中"的那个面具。一个角色只能绑定一个面具。</div>
-    <div style="margin-top:21px"><button type="button" class="mini-btn danger" id="maskDelete">删除这个面具</button></div>
+    <div style="margin-top:22px"><button type="button" class="mini-btn danger" id="maskDelete">删除这个面具</button></div>
     <div class="note-box">面具的修改会自动保存。点上面的列表可以切换"使用中"的面具。</div>
   </div>
 </section>
@@ -779,7 +779,7 @@
     <div class="set-label"><span>CONFIGS · API 配置</span></div>
     <div class="drawer-list" id="apiProfileList"></div>
     <div style="margin-top:12px"><button type="button" class="mini-btn" id="apiNew">＋ 新建 API 配置</button></div>
-    <label class="toggle-line" style="margin-top:21px"><span>发送消息后自动请求 API 回复（默认关闭）</span><input type="checkbox" id="autoReply" /></label>
+    <label class="toggle-line" style="margin-top:22px"><span>发送消息后自动请求 API 回复（默认关闭）</span><input type="checkbox" id="autoReply" /></label>
     <label class="toggle-line"><span>在此浏览器记住所有 Key（共享设备请关闭）</span><input type="checkbox" id="rememberKey" /></label>
     <div class="note-box">标着"默认"的是全局默认配置，所有角色都使用它。某个角色想单独使用另一套，不用在这里改：在该角色的设定页点"API 配置"，跳转后选择即可。</div>
   </div>
@@ -808,7 +808,7 @@
       <div class="field"><label>presence_penalty</label><input id="apiPresence" type="number" min="-2" max="2" step="0.1" placeholder="留空不发送" /></div>
       <div class="field"><label>frequency_penalty</label><input id="apiFrequency" type="number" min="-2" max="2" step="0.1" placeholder="留空不发送" /></div>
     </div>
-    <div style="display:flex;gap:10px;margin-top:21px"><button type="button" class="mini-btn" id="apiDefaultBtn" style="flex:1;padding:12px">设为全局默认</button><button type="button" class="mini-btn danger" id="apiDelete" style="padding:12px">删除</button></div>
+    <div style="display:flex;gap:10px;margin-top:22px"><button type="button" class="mini-btn" id="apiDefaultBtn" style="flex:1;padding:12px">设为全局默认</button><button type="button" class="mini-btn danger" id="apiDelete" style="padding:12px">删除</button></div>
     <div class="note-box">留空的参数不会发送给服务。网页会直接从浏览器请求 API，部分服务会因跨域（CORS）限制而失败；正式上线接入后端后，Key 应放在服务器端。</div>
   </div>
   <div class="set-footer"><button class="primary-btn" type="button" data-save="apiEdit">保存</button></div>
@@ -822,13 +822,13 @@
     <div class="field"><label>角色名称</label><input id="charName" maxlength="30" placeholder="角色叫什么" /></div>
     <div class="field"><label>一句话简介（显示在角色列表里）</label><input id="charDesc" maxlength="80" placeholder="例如：湖边的旅鸟" /></div>
     <div class="field"><label>角色类型（相对于你的年龄感）</label><select id="charArch" style="width:100%;border:1px solid #e1e1e1;border-radius:12px;padding:11px 12px;font-size:16px;background:#fafafa"><option value="">不指定</option><option value="年上">年上 · TA 比你年长</option><option value="年下">年下 · TA 比你年轻</option><option value="同龄">同龄 · 平等的朋友感</option></select><div class="pr-hint" style="margin-top:6px">选了之后，预设里标了对应类型的提示词才会对这个角色生效（「系统内置提示词」里有这三套）。</div></div>
-    <div class="field"><label>角色设定</label><textarea id="charPrompt" style="min-height:210px" placeholder="性格、背景、说话方式……会作为 System Prompt 发送给 AI。"></textarea>
+    <div class="field"><label>角色设定</label><textarea id="charPrompt" style="min-height:220px" placeholder="性格、背景、说话方式……会作为 System Prompt 发送给 AI。"></textarea>
       <div style="margin-top:8px"><button type="button" class="mini-btn" id="charTxtBtn">从 TXT 导入设定</button></div>
       <input type="file" id="charTxtInput" accept=".txt,text/plain" hidden /></div>
     <div class="field"><label>开场白（留空的话，进入聊天前会先出现验证页）</label><textarea id="charOpening" style="min-height:70px" placeholder="可以留空。留空的话，进入聊天前会先出现验证页"></textarea></div>
     <div class="set-label">API</div>
     <div class="drawer-list"><button class="drawer-row" id="charApiRow" type="button"><span class="drawer-ico" data-icon="api"></span><span class="hero-meta"><b>API 配置</b><small id="sumCharApi">跟随全局默认</small></span><span class="drawer-chev">›</span></button></div>
-    <div style="margin-top:21px;display:flex;gap:10px"><button type="button" class="mini-btn" id="charExport">导出为 .dbd 文件</button><button type="button" class="mini-btn" id="charBackupFull">备份角色（.dbd）</button><button type="button" class="mini-btn" id="charBackupPng">角色备份 PNG</button><button type="button" class="mini-btn danger" id="charDelete">删除这个角色</button></div>
+    <div style="margin-top:22px;display:flex;gap:10px"><button type="button" class="mini-btn" id="charExport">导出为 .dbd 文件</button><button type="button" class="mini-btn" id="charBackupFull">备份角色（.dbd）</button><button type="button" class="mini-btn" id="charBackupPng">角色备份 PNG</button><button type="button" class="mini-btn danger" id="charDelete">删除这个角色</button></div>
   </div>
   <div class="set-footer"><button class="primary-btn" type="button" data-save="charEdit">保存</button></div>
 </section>
@@ -898,7 +898,7 @@
     <div class="set-label">ENTRIES · 条目</div>
     <div id="wbEntries"></div>
     <button type="button" class="mini-btn" id="wbAddEntry" style="width:100%;padding:12px;margin-top:6px">＋ 添加条目</button>
-    <div class="mask-row" style="margin-top:21px"><button type="button" class="mini-btn" id="wbExport" style="flex:1;padding:12px">导出酒馆 JSON</button><button type="button" class="mini-btn" id="wbExportDbd" style="flex:1;padding:12px">导出 .dbd</button><button type="button" class="mini-btn danger" id="wbDelete" style="flex:1;padding:12px">删除这本世界书</button></div>
+    <div class="mask-row" style="margin-top:22px"><button type="button" class="mini-btn" id="wbExport" style="flex:1;padding:12px">导出酒馆 JSON</button><button type="button" class="mini-btn" id="wbExportDbd" style="flex:1;padding:12px">导出 .dbd</button><button type="button" class="mini-btn danger" id="wbDelete" style="flex:1;padding:12px">删除这本世界书</button></div>
     <div class="note-box">导出的是酒馆（SillyTavern）世界书格式，可以直接导进酒馆，也能导回这里。</div>
   </div>
 </section>
@@ -928,7 +928,7 @@
     <div class="set-label">PROMPTS · 提示词（按从上到下的顺序发送）</div>
     <div id="prPrompts"></div>
     <button type="button" class="mini-btn" id="prAdd" style="width:100%;padding:12px;margin-top:6px">＋ 添加提示词</button>
-    <div style="margin-top:21px"><button type="button" class="mini-btn danger" id="prDelete">删除这个预设</button></div>
+    <div style="margin-top:22px"><button type="button" class="mini-btn danger" id="prDelete">删除这个预设</button></div>
     <div class="note-box">提示词里可以用 {{char}}（角色名）、{{user}}（你的称呼）、{{date}}、{{time}}。灰色标签的是“占位块”，由程序填入内容，只能开关和调位置。“聊天记录”前面的会排在对话之前，后面的会排在对话之后。</div>
   </div>
 </section>
@@ -1045,8 +1045,8 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="prompts.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="prompts.js?v=22"></script>
+<script src="app.js?v=22"></script>
 <script>
 (function(){
   var btn = document.getElementById('checkUpdateBtn');

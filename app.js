@@ -327,7 +327,7 @@
     let css=`:root{--leather-hi:${L[0]};--leather-a:${L[1]};--leather-b:${L[2]}}
 .app,#page-home{background-color:${t.homeBg}!important}
 .tear-calendar,.persona-note{background:${t.paper}!important}
-.calendar-date-number{font-family:${font}!important;${t.dateFont==='sans'?'font-weight:210!important;':''}}
+.calendar-date-number{font-family:${font}!important;${t.dateFont==='sans'?'font-weight:220!important;':''}}
 :root{--home-bg:${t.homeBg};--paper-bg:${t.paper};--chat-bg:${t.chatBg};--bubble-ai:${t.bubbleAI};--bubble-user:${t.bubbleUser};--bubble-size:${t.fontSize}px;--bubble-lean:${LEAN[t.shape]||'8px'}}`;
     if(t.wallpaper)css+=`\n#page-home .home-screen{background-image:linear-gradient(rgba(255,255,255,.30),rgba(255,255,255,.30)),url("${t.wallpaper}")!important;background-size:cover!important;background-position:center!important}#page-home .home-calendar-screen,#page-home .home-app-screen{background-color:transparent!important}`;
     if(t.hideNote)css+='\n.persona-note{display:none!important}';
@@ -980,13 +980,13 @@
 
   // Fishing — ink pond
   const REWARDS=[
-    {kind:'title',name:'池畔闲人',rarity:'常见',w:21,desc:'路过池边，驻足片刻。'},
-    {kind:'title',name:'听雨客',rarity:'常见',w:21,desc:'喜欢在雨声里发呆的人。'},
+    {kind:'title',name:'池畔闲人',rarity:'常见',w:22,desc:'路过池边，驻足片刻。'},
+    {kind:'title',name:'听雨客',rarity:'常见',w:22,desc:'喜欢在雨声里发呆的人。'},
     {kind:'title',name:'一苇渡江',rarity:'少见',w:9,desc:'轻轻一叶，便过了岸。'},
     {kind:'title',name:'鱼乐知者',rarity:'稀有',w:5,desc:'懂得鱼之乐的人。'},
     {kind:'title',name:'锦鲤附体',rarity:'传说',w:1,desc:'今天的好运，都在你这边。'},
-    {kind:'sign',name:'水深鱼自安',rarity:'常见',w:21,desc:'一句签名，写在你的名字下面。'},
-    {kind:'sign',name:'今日宜垂钓',rarity:'常见',w:21,desc:'万事不急，先去池边。'},
+    {kind:'sign',name:'水深鱼自安',rarity:'常见',w:22,desc:'一句签名，写在你的名字下面。'},
+    {kind:'sign',name:'今日宜垂钓',rarity:'常见',w:22,desc:'万事不急，先去池边。'},
     {kind:'sign',name:'一池墨，半盏茶',rarity:'少见',w:9,desc:'日子很慢，刚刚好。'},
     {kind:'sign',name:'风过无痕，我来过',rarity:'稀有',w:5,desc:'留一句话给以后的自己。'},
     {kind:'frame',name:'墨线框',rarity:'常见',w:12,frame:'ink',desc:'一圈利落的墨线。'},
@@ -1515,17 +1515,17 @@
 
 /* 4. 聊天页面（#page-chat 只影响聊天页） */
 /* #page-chat .chat-messages{ background:#fbf7f0 !important; } */
-/* #page-chat .message .bubble{ background:#fff !important; border-radius:21px !important; box-shadow:0 1px 3px rgba(0,0,0,.06); } */
+/* #page-chat .message .bubble{ background:#fff !important; border-radius:22px !important; box-shadow:0 1px 3px rgba(0,0,0,.06); } */
 /* #page-chat .message.user .bubble{ background:#171818 !important; color:#fff !important; } */
 /* #page-chat .chat-compose{ background:#faf7f2 !important; } */
 
 /* 5. 聊天列表 */
-/* .character-row{ border-radius:21px !important; } */
+/* .character-row{ border-radius:22px !important; } */
 /* .character-avatar{ border-radius:12px !important; } */
 
 /* 6. 设置、抽屉页面 */
 /* .settings-screen{ background:#f7f3ec !important; } */
-/* .drawer-list, .profile-hero{ border-radius:21px !important; } */
+/* .drawer-list, .profile-hero{ border-radius:22px !important; } */
 /* .primary-btn{ background:#7a1f1f !important; } */
 
 /* 7. 想知道某个元素的类名？常用的有：
@@ -1782,7 +1782,7 @@
   border:1px solid #e5e6e6!important;   /* 边框 */
   border-radius:14px!important;   /* 圆角 */
   box-shadow:rgba(0,0,0,0.024) 0px 3px 10px 0px!important;   /* 阴影 */
-  font-size:21px!important;   /* 字号 */
+  font-size:22px!important;   /* 字号 */
 }
 
 /* 应用名字 */
@@ -1989,7 +1989,7 @@
 }
 .chat-page .plus-btn.open{background:#171818;border-color:#171818;color:#fff}   /* 展开后变黑并旋转成 × */
 .chat-page .chat-compose textarea{
-  flex:1;min-height:36px;max-height:110px;padding:8px 14px;border-radius:21px;
+  flex:1;min-height:36px;max-height:110px;padding:8px 14px;border-radius:22px;
   border:1px solid var(--field-line);background:var(--field-bg);color:var(--msg-text);font-size:16px;line-height:1.5;
 }
 .chat-page .send-btn{width:34px;height:34px;border-radius:50%;flex:none;border:0;background:#171818;color:#fff;font-size:17px;line-height:1}
@@ -2042,7 +2042,7 @@
 */
 
 /* 配方 G：更大的字、更松的行距 */
-/* .chat-page{--msg-size:15px;--msg-leading:1.95;--msg-gap:21px} */
+/* .chat-page{--msg-size:15px;--msg-leading:1.95;--msg-gap:22px} */
 
 /* 配方 H：顶部胶囊改成实心白底黑字
 .chat-page{--pill-bg:#f4f1e8;--pill-line:#f4f1e8;--pill-text:#1b1c1c}
@@ -2126,7 +2126,7 @@
   background:#ededed!important;   /* 背景色 */
   color:#222222!important;   /* 文字颜色 */
   border-radius:50%!important;   /* 圆角 */
-  font-size:21px!important;   /* 字号 */
+  font-size:22px!important;   /* 字号 */
 }
 
 /* 角色名字 */
@@ -2704,7 +2704,7 @@
 
 
   // ----- screen fit (top / bottom bars) -----
-  const DBD_VERSION='2026-12-22 · build 21';window.DBD_VERSION=DBD_VERSION;
+  const DBD_VERSION='2026-12-22 · build 22';window.DBD_VERSION=DBD_VERSION;
   const FIT_PRESETS=[['自动（推荐）',null],['iPhone 灵动岛',{top:59,bottom:16,bar:58}],['iPhone 刘海',{top:47,bottom:16,bar:58}],['安卓挖孔屏',{top:30,bottom:10,bar:58}],['无刘海 / 平板 / 电脑',{top:0,bottom:6,bar:58}]];
   function fitCfg(){if(!data.screen||typeof data.screen!=='object')data.screen={mode:'auto',top:0,bottom:8,bar:58};return data.screen;}
   function applyScreen(){
