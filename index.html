@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#171818" />
+<meta name="theme-color" content="#f3f4f6" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Day by Day" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="icon-192.png" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>候鸟来信 · 飞笺</title>
 <link rel=stylesheet href="app.css">
 
@@ -724,6 +724,7 @@
     <div class="drawer-list">
       <button class="drawer-row" data-open="storage"><span class="drawer-ico" data-icon="storage"></span><span class="hero-meta"><b>数据与用量</b><small id="sumStorage"></small></span><span class="drawer-chev">›</span></button>
       <button class="drawer-row" data-open="apilog"><span class="drawer-ico" data-icon="log"></span><span class="hero-meta"><b>API 调用日志</b><small id="sumLog"></small></span><span class="drawer-chev">›</span></button>
+      <button class="drawer-row" id="checkUpdateBtn" type="button"><span class="drawer-ico" data-icon="refresh"></span><span class="hero-meta"><b>检查更新</b><small id="sumUpdate">清除缓存并拉取最新版本</small></span><span class="drawer-chev">›</span></button>
     </div>
   </div>
 </section>
@@ -862,7 +863,7 @@
     <div class="em-cats" id="fitPresets"></div>
     <div class="set-label">TOP · 顶栏</div>
     <div class="fit-row"><span>顶部留白</span><input type="range" id="fitTop" min="0" max="90" step="1" /><b id="fitTopV"></b></div>
-    <div class="fit-hint">给刘海、灵动岛、状态栏让位。皮革顶栏会延伸到屏幕最上沿，文字从这个位置往下排。</div>
+    <div class="fit-hint">给刘海、灵动岛、状态栏让位。顶栏会延伸到屏幕最上沿，文字从这个位置往下排。</div>
     <div class="fit-row"><span>顶栏高度</span><input type="range" id="fitBar" min="40" max="90" step="1" /><b id="fitBarV"></b></div>
     <div class="fit-hint">只算顶栏本体，不含顶部留白。</div>
     <div class="set-label">BOTTOM · 底栏</div>
@@ -967,7 +968,7 @@
 <section class="settings-screen" id="scr-lookDesk" aria-hidden="true">
   <header class="topbar"><div class="topbar-left"><button class="icon-btn set-back" aria-label="返回">‹</button></div><div class="brand-wordmark">桌面美化</div></header>
   <div class="set-scroll">
-    <div class="set-label">LEATHER · 顶部皮革</div>
+    <div class="set-label">LEATHER · 顶部栏</div>
     <div class="swatch-row" id="leatherSwatches">
       <button type="button" class="swatch" data-leather="black" style="background:#171818" aria-label="墨黑"></button>
       <button type="button" class="swatch" data-leather="brown" style="background:#33231a" aria-label="咖啡"></button>
@@ -1046,5 +1047,30 @@
 
 <script src="prompts.js"></script>
 <script src="app.js"></script>
+<script>
+(function(){
+  var btn = document.getElementById('checkUpdateBtn');
+  if(!btn) return;
+  btn.addEventListener('click', async function(){
+    var sub = document.getElementById('sumUpdate');
+    if(sub) sub.textContent = '正在清理缓存并检查更新…';
+    try{
+      if('serviceWorker' in navigator){
+        var regs = await navigator.serviceWorker.getRegistrations();
+        for(var r of regs){ await r.unregister(); }
+      }
+      if('caches' in window){
+        var keys = await caches.keys();
+        for(var k of keys){ await caches.delete(k); }
+      }
+    }catch(e){}
+    setTimeout(function(){
+      var u = new URL(location.href);
+      u.searchParams.set('v', Date.now());
+      location.replace(u.toString());
+    }, 300);
+  });
+})();
+</script>
 </body>
 </html>
