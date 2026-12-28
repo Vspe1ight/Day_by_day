@@ -106,3 +106,27 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .dock-item:active { transform: scale(0.88); opacity: 0.65; }
 .dock-symbol { width: 18px; height: 18px; display: block; color: var(--ink); }
 .dock-item small { font-size: 9px; letter-spacing: 0.04em; color: var(--muted); }
+
+/* ===== 自定义应用图标（本地仓库 icons/） ===== */
+.app-icon .app-glyph {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+.app-icon .app-glyph svg { display: none !important; }
+.app-icon[data-go="chatlist"] .app-glyph { background-image: url('icons/IMG_2718.png'); }
+.app-icon[data-go="fish"] .app-glyph { background-image: url('icons/IMG_2719.png'); }
+.app-icon[data-go="album"] .app-glyph { background-image: url('icons/IMG_2721.png'); }
+.app-icon[data-go="calendar"] .app-glyph { background-image: url('icons/IMG_2728.png'); }
+.app-icon#appMemory .app-glyph { background-image: url('icons/IMG_2732.png'); }
+.app-icon[data-open="books"] .app-glyph { background-image: url('icons/IMG_2734.png'); }
+.app-icon[data-open="watch"] .app-glyph { background-image: url('icons/IMG_2724.png'); }
+.app-icon[data-open="music"] .app-glyph { background-image: url('icons/IMG_2726.png'); }
+.app-icon[data-open="lock"] .app-glyph { background-image: url('icons/IMG_2727.png'); }
+.app-icon[data-open="health"] .app-glyph { background-image: url('icons/IMG_2725.png'); }
+.app-icon[data-open="wardrobe"] .app-glyph { background-image: url('icons/IMG_2736.png'); }
+.app-icon[data-open="looks"] .app-glyph { background-image: url('icons/IMG_2720.png'); }
+.app-icon[data-open="community"] .app-glyph { background-image: url('icons/IMG_2723.png'); }
